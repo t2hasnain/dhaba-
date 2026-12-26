@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhaba Express — Secure Order System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-teal: #103431;
+      --brand-teal-dark: #0a2422;
+      --brand-saffron: #e9a825;
+      --brand-saffron-hover: #d49417;
+      --brand-spice: #c84b31;
+      --surface-cream: #f9f6ee;
+      --surface-card: #ffffff;
+      --surface-sand: #efe8d8;
+      --text-primary: #162422;
+      --text-muted: #556764;
+      --status-success: #1f7a5a;
+      --status-warning: #d97706;
+      --status-danger: #c84b31;
+      --border: #dfd6c3;
+      --shadow: 0 10px 28px rgba(16, 52, 49, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--surface-cream);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--brand-teal), var(--brand-teal-dark));
+      color: var(--surface-cream);
+      padding: 16px 24px;
+      border-bottom: 3px solid var(--brand-saffron);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      height: 54px;
+      width: auto;
+      display: block;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .user-pill {
+      background: rgba(249, 246, 238, 0.12);
+      border: 1px solid rgba(233, 168, 37, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--brand-saffron);
+    }
+
+    .security-strip {
+      background: var(--surface-sand);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .security-strip-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--brand-teal);
+    }
+
+    .sec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-success);
+      display: inline-block;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.25rem;
+      color: var(--brand-teal);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--brand-saffron);
+      color: var(--brand-teal-dark);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-saffron-hover); }
+
+    .btn-teal {
+      background: var(--brand-teal);
+      color: var(--surface-cream);
+    }
+    .btn-teal:hover:not(:disabled) { background: var(--brand-teal-dark); }
+
+    .btn-danger {
+      background: #fbeae6;
+      color: var(--brand-spice);
+      border: 1px solid #f0c2b8;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+    .btn-danger:hover:not(:disabled) { background: #f7d5cd; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--surface-cream);
+      border: 1px solid rgba(249, 246, 238, 0.35);
+      padding: 7px 14px;
+      font-size: 0.85rem;
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(249, 246, 238, 0.12); }
+
+    /* Auth Section */
+    .auth-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 440px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .auth-grid { grid-template-columns: 1fr; }
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-sand);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--brand-teal);
+      color: var(--surface-cream);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--brand-teal);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      background: #fffdf8;
+      color: var(--text-primary);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--brand-teal);
+      box-shadow: 0 0 0 3px rgba(16, 52, 49, 0.12);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Honeypot anti-spam trap: invisible to humans, traps naive bots */
+    .hp-trap {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .strength-bar {
+      height: 6px;
+      background: var(--surface-sand);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-error { background: #fbeae6; color: #9c2b17; border: 1px solid #f0c2b8; }
+    .alert-success { background: #e6f5ee; color: #145c43; border: 1px solid #b6e0cd; }
+    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .dish-card {
+      background: #fffdf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dish-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .dish-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.08rem;
+      text-transform: capitalize;
+      color: var(--brand-teal);
+    }
+
+    .dish-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--brand-spice);
+    }
+
+    .dish-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--surface-cream);
+    }
+
+    .stepper button {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--brand-teal);
+    }
+
+    .stepper span {
+      min-width: 28px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* Dashboard Grid */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .dash-grid { grid-template-columns: 1fr; }
+    }
+
+    .order-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fffdf9;
+      flex-wrap: wrap;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .status-placed { background: #fef3c7; color: #92400e; }
+    .status-paid { background: #dbeafe; color: #1e40af; }
+    .status-cooked { background: #e0e7ff; color: #3730a3; }
+    .status-delivered { background: #dcfce7; color: #166534; }
+    .status-failed, .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface-sand);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brand-teal);
+      margin-top: 4px;
+    }
+
+    .kitchen-box {
+      background: var(--brand-teal);
+      color: var(--surface-cream);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+      min-height: 76px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <img src="/assets/logo.svg" alt="Dhaba Express Logo" class="brand-logo" />
+      <div class="user-bar">
+        <span id="userPill" class="user-pill hidden"></span>
+        <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="security-strip">
+    <div class="security-strip-inner">
+      <span class="sec-badge"><span class="sec-dot"></span>Argon2id Hashing</span>
+      <span class="sec-badge"><span class="sec-dot"></span>HttpOnly Session + CSRF</span>
+      <span class="sec-badge"><span class="sec-dot"></span>Sliding-Window Rate Limit</span>
+      <span class="sec-badge"><span class="sec-dot"></span>5-Attempt 60s Lockout</span>
+      <span class="sec-badge"><span class="sec-dot"></span>Honeypot Anti-Spam</span>
+      <span class="sec-badge"><span class="sec-dot"></span>Parameterized SQLite</span>
+    </div>
+  </div>
+
+  <main>
+    <div id="globalAlert" class="alert" role="alert"></div>
+
+    <!-- Auth + Menu Preview Section -->
+    <section id="authSection" class="auth-grid">
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button id="tabLogin" class="tab-btn active" type="button" role="tab" aria-selected="true">Log In</button>
+          <button id="tabSignup" class="tab-btn" type="button" role="tab" aria-selected="false">Sign Up</button>
+        </div>
+
+        <h2 id="authTitle">Welcome back to Dhaba Express</h2>
+        <p id="authSub" class="subtitle">Protected by Argon2id, CSRF tokens, rate limits, and 5-attempt lockout.</p>
+
+        <div id="authAlert" class="alert" role="alert"></div>
+
+        <form id="authForm" novalidate>
+          <!-- Anti-Spam Honeypot Field (hidden from humans) -->
+          <div class="hp-trap" aria-hidden="true">
+            <label for="website">Leave this blank</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" required minlength="3" maxlength="24"
+                   pattern="[a-zA-Z0-9_-]+" autocomplete="username" placeholder="e.g. sara_99" />
+            <div class="hint">3–24 characters: letters, numbers, `_`, or `-`.</div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" required minlength="8" maxlength="128"
+                     autocomplete="current-password" placeholder="Minimum 8 characters" />
+              <button id="togglePw" class="toggle-pw" type="button">Show</button>
+            </div>
+            <div id="strengthWrap" class="hidden">
+              <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+              <div id="strengthText" class="hint">Enter at least 8 characters</div>
+            </div>
+          </div>
+
+          <button id="authSubmitBtn" class="btn btn-primary" type="submit" style="width: 100%;">
+            Log In
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Today's Menu</h2>
+        <p class="subtitle">Sign in or create an account to place orders and watch the live kitchen.</p>
+        <div id="guestMenuGrid" class="menu-grid"></div>
+      </div>
+    </section>
+
+    <!-- Authenticated App Dashboard -->
+    <section id="appSection" class="hidden" style="display: grid; gap: 24px;">
+      <div class="card">
+        <h2>Order from the Tandoor</h2>
+        <p class="subtitle">Choose your quantity (1–20). Rate-limited to prevent order spam.</p>
+        <div id="authMenuGrid" class="menu-grid"></div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <h2>My Orders</h2>
+              <p class="subtitle" style="margin-bottom:0;">Only your orders are shown. Unpaid orders can be cancelled.</p>
+            </div>
+            <button id="refreshOrdersBtn" class="btn btn-teal" type="button">Refresh</button>
+          </div>
+          <div id="ordersList" class="order-list"></div>
+        </div>
+
+        <div style="display:grid; gap:24px;">
+          <div class="card">
+            <h2>Live Kitchen & Weather</h2>
+            <p id="kitchenSub" class="subtitle">Processes all waiting orders concurrently with stove limits & live Karachi weather.</p>
+            <button id="cookBtn" class="btn btn-primary" type="button" style="width:100%;">
+              Cook All Waiting Orders
+            </button>
+            <div id="kitchenOutput" class="kitchen-box">Kitchen ready. Click "Cook All Waiting Orders" to start.</div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <h2>Sales Report</h2>
+              <button id="refreshReportBtn" class="btn btn-teal" type="button" style="padding:6px 12px; font-size:0.82rem;">Update</button>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="kpi-label">Orders</div>
+                <div id="kpiOrders" class="kpi-val">0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Revenue</div>
+                <div id="kpiRevenue" class="kpi-val">Rs 0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Best Seller</div>
+                <div id="kpiBest" class="kpi-val">—</div>
+              </div>
+            </div>
+            <div id="kpiBreakdown" class="hint mono"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      mode: 'login',
+      csrfToken: '',
+      user: null,
+      menu: [],
+      quantities: {},
+      lockoutTimer: null,
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showAlert(targetId, message, type = 'error') {
+      const box = el(targetId);
+      box.textContent = message;
+      box.className = `alert alert-${type} show`;
+    }
+
+    function clearAlert(targetId) {
+      const box = el(targetId);
+      box.textContent = '';
+      box.className = 'alert';
+    }
+
+    function startLockoutCountdown(seconds) {
+      if (state.lockoutTimer) clearInterval(state.lockoutTimer);
+      let left = Math.max(1, Number(seconds) || 10);
+      const btn = el('authSubmitBtn');
+      btn.disabled = true;
+      const tick = () => {
+        if (left <= 0) {
+          clearInterval(state.lockoutTimer);
+          state.lockoutTimer = null;
+          btn.disabled = false;
+          btn.textContent = state.mode === 'login' ? 'Log In' : 'Create Account';
+          return;
+        }
+        btn.textContent = `Please wait (${left}s)...`;
+        left -= 1;
+      };
+      tick();
+      state.lockoutTimer = setInterval(tick, 1000);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (options.body) headers['Content-Type'] = 'application/json';
+      if (options.method && options.method !== 'GET') {
+        headers['X-CSRF-Token'] = state.csrfToken;
+      }
+      const res = await fetch(url, { ...options, headers, credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.detail || `Request failed (${res.status})`);
+        err.status = res.status;
+        err.retryAfter = res.headers.get('Retry-After');
+        throw err;
+      }
+      return data;
+    }
+
+    function setAuthMode(mode) {
+      state.mode = mode;
+      clearAlert('authAlert');
+      const isLogin = mode === 'login';
+      el('tabLogin').classList.toggle('active', isLogin);
+      el('tabSignup').classList.toggle('active', !isLogin);
+      el('tabLogin').setAttribute('aria-selected', String(isLogin));
+      el('tabSignup').setAttribute('aria-selected', String(!isLogin));
+      el('authTitle').textContent = isLogin
+        ? 'Welcome back to Dhaba Express'
+        : 'Create your Dhaba Express account';
+      el('password').setAttribute('autocomplete', isLogin ? 'current-password' : 'new-password');
+      el('strengthWrap').classList.toggle('hidden', isLogin);
+      if (!state.lockoutTimer) {
+        el('authSubmitBtn').textContent = isLogin ? 'Log In' : 'Create Account';
+      }
+    }
+
+    function updatePasswordStrength(pw) {
+      const fill = el('strengthFill');
+      const text = el('strengthText');
+      let score = 0;
+      if (pw.length >= 8) score += 1;
+      if (pw.length >= 12) score += 1;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+      if (/\d/.test(pw) && /[^a-zA-Z0-9]/.test(pw)) score += 1;
+
+      const levels = [
+        { pct: '15%', color: '#c84b31', label: 'Too short (minimum 8 characters)' },
+        { pct: '40%', color: '#d97706', label: 'Fair — add numbers or symbols' },
+        { pct: '70%', color: '#e9a825', label: 'Good password' },
+        { pct: '100%', color: '#1f7a5a', label: 'Strong password' },
+      ];
+      const idx = pw.length < 8 ? 0 : Math.min(3, Math.max(1, score - 1));
+      fill.style.width = pw ? levels[idx].pct : '0%';
+      fill.style.background = levels[idx].color;
+      text.textContent = pw ? levels[idx].label : 'Enter at least 8 characters';
+    }
+
+    function renderMenu(containerId, interactive) {
+      const container = el(containerId);
+      container.replaceChildren();
+      for (const dish of state.menu) {
+        if (!state.quantities[dish.name]) state.quantities[dish.name] = 1;
+        const card = document.createElement('div');
+        card.className = 'dish-card';
+
+        const head = document.createElement('div');
+        head.className = 'dish-head';
+        const name = document.createElement('span');
+        name.className = 'dish-name';
+        name.textContent = dish.name;
+        const price = document.createElement('span');
+        price.className = 'dish-price';
+        price.textContent = `Rs ${dish.price}`;
+        head.append(name, price);
+
+        const meta = document.createElement('div');
+        meta.className = 'dish-meta';
+        meta.textContent = `Cook time: ${dish.cook_seconds}s`;
+
+        card.append(head, meta);
+
+        if (interactive) {
+          const row = document.createElement('div');
+          row.className = 'qty-row';
+
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
+          const minus = document.createElement('button');
+          minus.type = 'button';
+          minus.textContent = '−';
+          const qtyVal = document.createElement('span');
+          qtyVal.textContent = String(state.quantities[dish.name]);
+          const plus = document.createElement('button');
+          plus.type = 'button';
+          plus.textContent = '+';
+
+          minus.addEventListener('click', () => {
+            state.quantities[dish.name] = Math.max(1, state.quantities[dish.name] - 1);
+            qtyVal.textContent = String(state.quantities[dish.name]);
+          });
+          plus.addEventListener('click', () => {
+            state.quantities[dish.name] = Math.min(20, state.quantities[dish.name] + 1);
+            qtyVal.textContent = String(state.quantities[dish.name]);
+          });
+          stepper.append(minus, qtyVal, plus);
+
+          const orderBtn = document.createElement('button');
+          orderBtn.type = 'button';
+          orderBtn.className = 'btn btn-primary';
+          orderBtn.style.padding = '7px 12px';
+          orderBtn.style.fontSize = '0.84rem';
+          orderBtn.textContent = 'Order';
+          orderBtn.addEventListener('click', () => placeOrder(dish.name, state.quantities[dish.name], orderBtn));
+
+          row.append(stepper, orderBtn);
+          card.append(row);
+        }
+
+        container.append(card);
+      }
+    }
+
+    async function placeOrder(dish, quantity, btn) {
+      clearAlert('globalAlert');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/orders', {
+          method: 'POST',
+          body: JSON.stringify({ dish, quantity }),
+        });
+        const o = res.order;
+        showAlert('globalAlert', `Order #${o.id} placed: ${o.quantity} × ${o.dish} (Rs ${o.total})`, 'success');
+        await Promise.all([loadMyOrders(), loadReport()]);
+      } catch (err) {
+        showAlert('globalAlert', err.message, err.status === 429 ? 'warn' : 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function cancelOrder(orderId, btn) {
+      clearAlert('globalAlert');
+      btn.disabled = true;
+      try {
+        await apiFetch(`/api/orders/${orderId}/cancel`, { method: 'POST' });
+        showAlert('globalAlert', `Order #${orderId} cancelled.`, 'success');
+        await Promise.all([loadMyOrders(), loadReport()]);
+      } catch (err) {
+        showAlert('globalAlert', err.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
+    async function loadMyOrders() {
+      const list = el('ordersList');
+      try {
+        const data = await apiFetch('/api/orders/me');
+        list.replaceChildren();
+        if (!data.orders.length) {
+          const empty = document.createElement('p');
+          empty.className = 'subtitle';
+          empty.textContent = 'No orders yet. Pick a dish from the menu above!';
+          list.append(empty);
+          return;
+        }
+        for (const o of data.orders.slice().reverse()) {
+          const item = document.createElement('div');
+          item.className = 'order-item';
+
+          const left = document.createElement('div');
+          const title = document.createElement('div');
+          title.style.fontWeight = '600';
+          title.textContent = `Order #${o.id} — ${o.quantity} × ${o.dish}`;
+          const total = document.createElement('div');
+          total.className = 'hint mono';
+          total.textContent = `Rs ${o.total}`;
+          left.append(title, total);
+
+          const right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.alignItems = 'center';
+          right.style.gap = '10px';
+
+          const pill = document.createElement('span');
+          pill.className = `status-pill status-${o.status}`;
+          pill.textContent = o.status;
+          right.append(pill);
+
+          if (o.status === 'placed') {
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn btn-danger';
+            cancelBtn.textContent = 'Cancel';
+            cancelBtn.addEventListener('click', () => cancelOrder(o.id, cancelBtn));
+            right.append(cancelBtn);
+          }
+
+          item.append(left, right);
+          list.append(item);
+        }
+      } catch (err) {
+        showAlert('globalAlert', err.message, 'error');
+      }
+    }
+
+    async function loadReport() {
+      try {
+        const rep = await apiFetch('/api/reports/summary');
+        el('kpiOrders').textContent = String(rep.orders);
+        el('kpiRevenue').textContent = `Rs ${rep.revenue}`;
+        el('kpiBest').textContent = rep.best_seller || '—';
+        const parts = Object.entries(rep.by_status || {}).map(([k, v]) => `${k}: ${v}`);
+        el('kpiBreakdown').textContent = parts.length ? `Status breakdown: ${parts.join(' · ')}` : 'No orders recorded yet.';
+      } catch (err) {
+        // Ignore if not logged in
+      }
+    }
+
+    function syncUI() {
+      const loggedIn = Boolean(state.user);
+      el('authSection').classList.toggle('hidden', loggedIn);
+      el('appSection').classList.toggle('hidden', !loggedIn);
+      el('userPill').classList.toggle('hidden', !loggedIn);
+      el('logoutBtn').classList.toggle('hidden', !loggedIn);
+
+      if (loggedIn) {
+        el('userPill').textContent = `@${state.user.username}`;
+        renderMenu('authMenuGrid', true);
+        loadMyOrders();
+        loadReport();
+      } else {
+        renderMenu('guestMenuGrid', false);
+      }
+    }
+
+    // Event bindings
+    el('tabLogin').addEventListener('click', () => setAuthMode('login'));
+    el('tabSignup').addEventListener('click', () => setAuthMode('signup'));
+
+    el('togglePw').addEventListener('click', () => {
+      const pw = el('password');
+      const hidden = pw.type === 'password';
+      pw.type = hidden ? 'text' : 'password';
+      el('togglePw').textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    el('password').addEventListener('input', (e) => {
+      if (state.mode === 'signup') updatePasswordStrength(e.target.value);
+    });
+
+    el('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlert('authAlert');
+      clearAlert('globalAlert');
+
+      const username = el('username').value.trim();
+      const password = el('password').value;
+      const website = el('website').value;
+
+      if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
+        showAlert('authAlert', 'Username must be 3–24 characters (letters, numbers, _, -).', 'error');
+        return;
+      }
+      if (password.length < 8) {
+        showAlert('authAlert', 'Password must be at least 8 characters long.', 'error');
+        return;
+      }
+
+      const btn = el('authSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = state.mode === 'login' ? 'Verifying...' : 'Creating account...';
+
+      try {
+        const endpoint = state.mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+        const data = await apiFetch(endpoint, {
+          method: 'POST',
+          body: JSON.stringify({ username, password, website }),
+        });
+        state.csrfToken = data.csrf_token;
+        state.user = data.user;
+        el('password').value = '';
+        showAlert('globalAlert', data.message, 'success');
+        syncUI();
+      } catch (err) {
+        showAlert('authAlert', err.message, err.status === 429 ? 'warn' : 'error');
+        if (err.status === 429 && err.retryAfter) {
+          startLockoutCountdown(err.retryAfter);
+        } else {
+          btn.disabled = false;
+          btn.textContent = state.mode === 'login' ? 'Log In' : 'Create Account';
+        }
+      }
+    });
+
+    el('logoutBtn').addEventListener('click', async () => {
+      try {
+        const data = await apiFetch('/api/auth/logout', { method: 'POST' });
+        state.csrfToken = data.csrf_token;
+        state.user = null;
+        clearAlert('globalAlert');
+        showAlert('authAlert', data.message, 'success');
+        syncUI();
+      } catch (err) {
+        showAlert('globalAlert', err.message, 'error');
+      }
+    });
+
+    el('refreshOrdersBtn').addEventListener('click', loadMyOrders);
+    el('refreshReportBtn').addEventListener('click', loadReport);
+
+    el('cookBtn').addEventListener('click', async () => {
+      const btn = el('cookBtn');
+      const out = el('kitchenOutput');
+      btn.disabled = true;
+      out.textContent = 'Processing payments, cooking on stoves, checking Karachi weather...';
+      try {
+        const data = await apiFetch('/api/kitchen/cook', { method: 'POST' });
+        if (!data.processed.length) {
+          out.textContent = `No waiting orders.\nDelivery time today: ${data.delivery_minutes} minutes`;
+        } else {
+          const lines = data.processed.map((o) => `Order #${o.id} (${o.dish}): ${o.status}`);
+          lines.push(`\nDelivery time today: ${data.delivery_minutes} minutes`);
+          out.textContent = lines.join('\n');
+        }
+        await Promise.all([loadMyOrders(), loadReport()]);
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+        showAlert('globalAlert', err.message, err.status === 429 ? 'warn' : 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function init() {
+      try {
+        const [sessionData, menuData] = await Promise.all([
+          apiFetch('/api/csrf'),
+          apiFetch('/api/menu'),
+        ]);
+        state.csrfToken = sessionData.csrf_token;
+        state.user = sessionData.user;
+        state.menu = menuData.menu;
+        el('kitchenSub').textContent =
+          `Processes all waiting orders concurrently (${sessionData.security.stoves} stoves) & live Karachi weather.`;
+        syncUI();
+      } catch (err) {
+        showAlert('globalAlert', 'Could not connect to Dhaba Express backend.', 'error');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
