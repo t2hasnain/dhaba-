@@ -31,7 +31,11 @@ from dhaba.security import (
 logger = logging.getLogger(__name__)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-FRONTEND_HTML = ROOT_DIR / "frontend" / "index.html"
+FRONTEND_DIR = ROOT_DIR / "frontend"
+FRONTEND_HTML = FRONTEND_DIR / "index.html"
+LOGIN_HTML = FRONTEND_DIR / "login.html"
+SIGNUP_HTML = FRONTEND_DIR / "signup.html"
+APP_JS = FRONTEND_DIR / "app.js"
 LOGO_SVG = ROOT_DIR / "assets" / "logo.svg"
 SESSION_COOKIE = "dhaba_session"
 
@@ -71,7 +75,7 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
-        "script-src 'self' 'unsafe-inline'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; "
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
         "font-src 'self' https://fonts.gstatic.com; "
         "img-src 'self' data:; "
@@ -157,6 +161,21 @@ def _require_auth(request: Request) -> WebSession:
 @app.get("/", include_in_schema=False)
 async def serve_frontend():
     return FileResponse(FRONTEND_HTML)
+
+
+@app.get("/login", include_in_schema=False)
+async def serve_login():
+    return FileResponse(LOGIN_HTML)
+
+
+@app.get("/signup", include_in_schema=False)
+async def serve_signup():
+    return FileResponse(SIGNUP_HTML)
+
+
+@app.get("/static/app.js", include_in_schema=False)
+async def serve_app_js():
+    return FileResponse(APP_JS, media_type="application/javascript")
 
 
 @app.get("/assets/logo.svg", include_in_schema=False)

@@ -3,1009 +3,653 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dhaba Express — Secure Order System</title>
+  <title>Dhaba Express — Modern Restaurant Order System</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --brand-teal: #103431;
-      --brand-teal-dark: #0a2422;
-      --brand-saffron: #e9a825;
-      --brand-saffron-hover: #d49417;
-      --brand-spice: #c84b31;
-      --surface-cream: #f9f6ee;
-      --surface-card: #ffffff;
-      --surface-sand: #efe8d8;
-      --text-primary: #162422;
-      --text-muted: #556764;
-      --status-success: #1f7a5a;
-      --status-warning: #d97706;
-      --status-danger: #c84b31;
-      --border: #dfd6c3;
-      --shadow: 0 10px 28px rgba(16, 52, 49, 0.08);
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--surface-cream);
-      color: var(--text-primary);
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--brand-teal), var(--brand-teal-dark));
-      color: var(--surface-cream);
-      padding: 16px 24px;
-      border-bottom: 3px solid var(--brand-saffron);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .header-inner {
-      max-width: 1160px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand-logo {
-      height: 54px;
-      width: auto;
-      display: block;
-    }
-
-    .user-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.92rem;
-    }
-
-    .user-pill {
-      background: rgba(249, 246, 238, 0.12);
-      border: 1px solid rgba(233, 168, 37, 0.45);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-weight: 600;
-      color: var(--brand-saffron);
-    }
-
-    .security-strip {
-      background: var(--surface-sand);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 24px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .security-strip-inner {
-      max-width: 1160px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 18px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sec-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 600;
-      color: var(--brand-teal);
-    }
-
-    .sec-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--status-success);
-      display: inline-block;
-    }
-
-    main {
-      max-width: 1160px;
-      margin: 28px auto 60px;
-      padding: 0 20px;
-      display: grid;
-      gap: 24px;
-    }
-
-    .card {
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.25rem;
-      color: var(--brand-teal);
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-primary {
-      background: var(--brand-saffron);
-      color: var(--brand-teal-dark);
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--brand-saffron-hover); }
-
-    .btn-teal {
-      background: var(--brand-teal);
-      color: var(--surface-cream);
-    }
-    .btn-teal:hover:not(:disabled) { background: var(--brand-teal-dark); }
-
-    .btn-danger {
-      background: #fbeae6;
-      color: var(--brand-spice);
-      border: 1px solid #f0c2b8;
-      padding: 6px 12px;
-      font-size: 0.82rem;
-    }
-    .btn-danger:hover:not(:disabled) { background: #f7d5cd; }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--surface-cream);
-      border: 1px solid rgba(249, 246, 238, 0.35);
-      padding: 7px 14px;
-      font-size: 0.85rem;
-    }
-    .btn-ghost:hover:not(:disabled) { background: rgba(249, 246, 238, 0.12); }
-
-    /* Auth Section */
-    .auth-grid {
-      display: grid;
-      grid-template-columns: minmax(300px, 440px) 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 860px) {
-      .auth-grid { grid-template-columns: 1fr; }
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--surface-sand);
-      padding: 4px;
-      border-radius: 10px;
-      margin-bottom: 18px;
-    }
-
-    .tab-btn {
-      padding: 9px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      font-weight: 600;
-      color: var(--text-muted);
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--brand-teal);
-      color: var(--surface-cream);
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: var(--brand-teal);
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.95rem;
-      background: #fffdf8;
-      color: var(--text-primary);
-    }
-
-    .field input:focus {
-      outline: none;
-      border-color: var(--brand-teal);
-      box-shadow: 0 0 0 3px rgba(16, 52, 49, 0.12);
-    }
-
-    .toggle-pw {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .hint {
-      font-size: 0.77rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Honeypot anti-spam trap: invisible to humans, traps naive bots */
-    .hp-trap {
-      position: absolute;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .strength-bar {
-      height: 6px;
-      background: var(--surface-sand);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .strength-fill {
-      height: 100%;
-      width: 0%;
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    .alert {
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      margin-bottom: 14px;
-      display: none;
-    }
-    .alert.show { display: block; }
-    .alert-error { background: #fbeae6; color: #9c2b17; border: 1px solid #f0c2b8; }
-    .alert-success { background: #e6f5ee; color: #145c43; border: 1px solid #b6e0cd; }
-    .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-
-    /* Menu Grid */
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
-
-    .dish-card {
-      background: #fffdf9;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .dish-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-
-    .dish-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.08rem;
-      text-transform: capitalize;
-      color: var(--brand-teal);
-    }
-
-    .dish-price {
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      color: var(--brand-spice);
-    }
-
-    .dish-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .qty-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .stepper {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--surface-cream);
-    }
-
-    .stepper button {
-      width: 30px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--brand-teal);
-    }
-
-    .stepper span {
-      min-width: 28px;
-      text-align: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    /* Dashboard Grid */
-    .dash-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 24px;
-    }
-
-    @media (max-width: 900px) {
-      .dash-grid { grid-template-columns: 1fr; }
-    }
-
-    .order-list {
-      display: grid;
-      gap: 10px;
-    }
-
-    .order-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fffdf9;
-      flex-wrap: wrap;
-    }
-
-    .mono { font-family: 'JetBrains Mono', monospace; }
-
-    .status-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .status-placed { background: #fef3c7; color: #92400e; }
-    .status-paid { background: #dbeafe; color: #1e40af; }
-    .status-cooked { background: #e0e7ff; color: #3730a3; }
-    .status-delivered { background: #dcfce7; color: #166534; }
-    .status-failed, .status-cancelled { background: #fee2e2; color: #991b1b; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .kpi {
-      background: var(--surface-sand);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .kpi-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .kpi-val {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--brand-teal);
-      margin-top: 4px;
-    }
-
-    .kitchen-box {
-      background: var(--brand-teal);
-      color: var(--surface-cream);
-      border-radius: 12px;
-      padding: 16px;
-      margin-top: 14px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84rem;
-      white-space: pre-wrap;
-      min-height: 76px;
-    }
-
-    .hidden { display: none !important; }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dhaba: {
+              teal: '#103431',
+              dark: '#0A2422',
+              saffron: '#E9A825',
+              spice: '#C84B31',
+              cream: '#F9F6EE',
+              sand: '#EFE8D8',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
 </head>
-<body>
-  <header>
-    <div class="header-inner">
-      <img src="/assets/logo.svg" alt="Dhaba Express Logo" class="brand-logo" />
-      <div class="user-bar">
-        <span id="userPill" class="user-pill hidden"></span>
-        <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Log out</button>
+<body class="bg-dhaba-cream text-[#162422] antialiased min-h-screen flex flex-col">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-dhaba-teal/95 backdrop-blur border-b-2 border-dhaba-saffron text-dhaba-cream shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3 shrink-0">
+        <img src="/assets/logo.svg" alt="Dhaba Express Logo" class="h-11 sm:h-12 w-auto" />
+      </a>
+
+      <nav id="dashNav" class="hidden md:flex items-center gap-6 text-sm font-medium text-dhaba-cream/80">
+        <a href="#menuSection" class="hover:text-dhaba-saffron transition">Menu</a>
+        <a href="#ordersSection" class="hover:text-dhaba-saffron transition">My Orders</a>
+        <a href="#kitchenSection" class="hover:text-dhaba-saffron transition">Live Kitchen</a>
+        <a href="#reportSection" class="hover:text-dhaba-saffron transition">Analytics</a>
+      </nav>
+
+      <!-- Guest Auth Buttons -->
+      <div id="guestActions" class="flex items-center gap-2.5">
+        <a href="/login" class="px-4 py-2 rounded-xl text-sm font-semibold text-dhaba-cream hover:bg-white/10 border border-white/20 transition">
+          Sign In
+        </a>
+        <a href="/signup" class="px-4 py-2 rounded-xl text-sm font-bold bg-dhaba-saffron hover:bg-[#d8961a] text-dhaba-dark shadow-sm transition">
+          Sign Up
+        </a>
+      </div>
+
+      <!-- Logged-in User Controls -->
+      <div id="userActions" class="hidden items-center gap-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-dhaba-saffron/40 text-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="userHandle" class="font-semibold text-dhaba-saffron"></span>
+        </div>
+        <button id="logoutBtn" type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-dhaba-cream/90 hover:bg-white/10 border border-white/20 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          Log out
+        </button>
       </div>
     </div>
   </header>
 
-  <div class="security-strip">
-    <div class="security-strip-inner">
-      <span class="sec-badge"><span class="sec-dot"></span>Argon2id Hashing</span>
-      <span class="sec-badge"><span class="sec-dot"></span>HttpOnly Session + CSRF</span>
-      <span class="sec-badge"><span class="sec-dot"></span>Sliding-Window Rate Limit</span>
-      <span class="sec-badge"><span class="sec-dot"></span>5-Attempt 60s Lockout</span>
-      <span class="sec-badge"><span class="sec-dot"></span>Honeypot Anti-Spam</span>
-      <span class="sec-badge"><span class="sec-dot"></span>Parameterized SQLite</span>
+  <!-- Active Security Status Bar -->
+  <div class="bg-dhaba-sand/90 border-b border-[#E2D9C5]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-[11px] sm:text-xs font-semibold text-dhaba-teal">
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Argon2id Hashing</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>HttpOnly + CSRF</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Rate Limited</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>5-Try 60s Lockout</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Honeypot Anti-Spam</span>
+      <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Parameterized SQLite</span>
     </div>
   </div>
 
-  <main>
-    <div id="globalAlert" class="alert" role="alert"></div>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div id="globalBanner" class="hidden px-4 py-3 rounded-xl border text-sm font-medium" role="alert"></div>
 
-    <!-- Auth + Menu Preview Section -->
-    <section id="authSection" class="auth-grid">
-      <div class="card">
-        <div class="tabs" role="tablist">
-          <button id="tabLogin" class="tab-btn active" type="button" role="tab" aria-selected="true">Log In</button>
-          <button id="tabSignup" class="tab-btn" type="button" role="tab" aria-selected="false">Sign Up</button>
+    <!-- GUEST HERO (Shown when not logged in) -->
+    <section id="guestHero" class="hidden relative overflow-hidden rounded-3xl bg-gradient-to-br from-dhaba-teal via-[#0D2B28] to-dhaba-dark text-dhaba-cream p-8 sm:p-12 shadow-xl">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-dhaba-saffron/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-dhaba-spice/20 blur-3xl"></div>
+
+      <div class="relative z-10 max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-dhaba-saffron/40 text-xs font-semibold text-dhaba-saffron mb-5">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          Async Multi-Stove Kitchen · Live Karachi Weather Delivery
         </div>
-
-        <h2 id="authTitle">Welcome back to Dhaba Express</h2>
-        <p id="authSub" class="subtitle">Protected by Argon2id, CSRF tokens, rate limits, and 5-attempt lockout.</p>
-
-        <div id="authAlert" class="alert" role="alert"></div>
-
-        <form id="authForm" novalidate>
-          <!-- Anti-Spam Honeypot Field (hidden from humans) -->
-          <div class="hp-trap" aria-hidden="true">
-            <label for="website">Leave this blank</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-
-          <div class="field">
-            <label for="username">Username</label>
-            <input id="username" name="username" type="text" required minlength="3" maxlength="24"
-                   pattern="[a-zA-Z0-9_-]+" autocomplete="username" placeholder="e.g. sara_99" />
-            <div class="hint">3–24 characters: letters, numbers, `_`, or `-`.</div>
-          </div>
-
-          <div class="field">
-            <label for="password">Password</label>
-            <div class="input-wrap">
-              <input id="password" name="password" type="password" required minlength="8" maxlength="128"
-                     autocomplete="current-password" placeholder="Minimum 8 characters" />
-              <button id="togglePw" class="toggle-pw" type="button">Show</button>
-            </div>
-            <div id="strengthWrap" class="hidden">
-              <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
-              <div id="strengthText" class="hint">Enter at least 8 characters</div>
-            </div>
-          </div>
-
-          <button id="authSubmitBtn" class="btn btn-primary" type="submit" style="width: 100%;">
-            Log In
-          </button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Today's Menu</h2>
-        <p class="subtitle">Sign in or create an account to place orders and watch the live kitchen.</p>
-        <div id="guestMenuGrid" class="menu-grid"></div>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Authentic Dhaba Flavors, <span class="text-dhaba-saffron">Engineered with FastAPI.</span>
+        </h1>
+        <p class="mt-4 text-sm sm:text-base text-dhaba-cream/80 max-w-2xl leading-relaxed">
+          Order fresh chai, tandoori naan, spiced biryani, and sizzling karahi. Watch our concurrent kitchen cook across limited stoves with automatic payment retries and live weather-adjusted delivery ETAs.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3.5">
+          <a href="/signup" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-dhaba-saffron hover:bg-[#d8961a] text-dhaba-dark font-bold text-sm shadow-lg shadow-dhaba-saffron/20 transition">
+            Create Free Account <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="/login" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-dhaba-cream font-semibold text-sm transition">
+            Sign In
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- Authenticated App Dashboard -->
-    <section id="appSection" class="hidden" style="display: grid; gap: 24px;">
-      <div class="card">
-        <h2>Order from the Tandoor</h2>
-        <p class="subtitle">Choose your quantity (1–20). Rate-limited to prevent order spam.</p>
-        <div id="authMenuGrid" class="menu-grid"></div>
+    <!-- AUTHENTICATED KPI STRIP -->
+    <section id="kpiStrip" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl border border-[#E5DEC9] p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#556764]">
+          <span>Total Orders</span>
+          <i data-lucide="receipt" class="w-4 h-4 text-dhaba-teal"></i>
+        </div>
+        <div id="kpiOrders" class="mt-2 font-mono text-3xl font-bold text-dhaba-teal">0</div>
+        <div class="mt-1 text-xs text-[#6B7C79]">Across all statuses</div>
       </div>
 
-      <div class="dash-grid">
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-            <div>
-              <h2>My Orders</h2>
-              <p class="subtitle" style="margin-bottom:0;">Only your orders are shown. Unpaid orders can be cancelled.</p>
-            </div>
-            <button id="refreshOrdersBtn" class="btn btn-teal" type="button">Refresh</button>
+      <div class="bg-white rounded-2xl border border-[#E5DEC9] p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#556764]">
+          <span>Delivered Revenue</span>
+          <i data-lucide="banknote" class="w-4 h-4 text-emerald-700"></i>
+        </div>
+        <div id="kpiRevenue" class="mt-2 font-mono text-3xl font-bold text-emerald-700">Rs 0</div>
+        <div class="mt-1 text-xs text-[#6B7C79]">Delivered orders only</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E5DEC9] p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#556764]">
+          <span>Best Seller</span>
+          <i data-lucide="award" class="w-4 h-4 text-dhaba-saffron"></i>
+        </div>
+        <div id="kpiBest" class="mt-2 font-display text-2xl font-extrabold text-dhaba-teal capitalize">—</div>
+        <div class="mt-1 text-xs text-[#6B7C79]">Most delivered units</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E5DEC9] p-5 shadow-sm">
+        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#556764]">
+          <span>Kitchen Capacity</span>
+          <i data-lucide="flame" class="w-4 h-4 text-dhaba-spice"></i>
+        </div>
+        <div id="kpiStoves" class="mt-2 font-mono text-2xl font-bold text-dhaba-spice">2 Stoves</div>
+        <div id="kpiEta" class="mt-1 text-xs text-[#6B7C79]">Live Karachi ETA ready</div>
+      </div>
+    </section>
+
+    <!-- MENU SECTION -->
+    <section id="menuSection" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-dhaba-spice">Fresh from the Tandoor</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-dhaba-teal mt-1">Today's Menu</h2>
+        </div>
+        <p id="menuSubtitle" class="text-sm text-[#556764]">Select quantity (1–20) and place your order instantly.</p>
+      </div>
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- AUTHENTICATED WORKSPACE (Orders + Kitchen + Analytics) -->
+    <section id="dashboardWorkspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: My Orders (7 cols) -->
+      <div id="ordersSection" class="lg:col-span-7 bg-white rounded-2xl border border-[#E5DEC9] shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-[#EFE8D8] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-dhaba-teal">My Orders</h2>
+            <p class="text-xs text-[#556764] mt-0.5">Private to your account. Cancel unpaid orders anytime before cooking.</p>
           </div>
-          <div id="ordersList" class="order-list"></div>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex rounded-xl bg-dhaba-sand p-1 text-xs font-semibold" id="orderFilterBar">
+              <button data-filter="all" class="filter-btn px-2.5 py-1 rounded-lg bg-dhaba-teal text-white">All</button>
+              <button data-filter="placed" class="filter-btn px-2.5 py-1 rounded-lg text-dhaba-teal">Waiting</button>
+              <button data-filter="delivered" class="filter-btn px-2.5 py-1 rounded-lg text-dhaba-teal">Delivered</button>
+            </div>
+            <button id="refreshOrdersBtn" type="button" title="Refresh Orders"
+                    class="p-2 rounded-xl border border-[#E2D9C5] text-dhaba-teal hover:bg-dhaba-sand transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div id="ordersContainer" class="divide-y divide-[#F3EDE0]"></div>
+      </div>
+
+      <!-- Right: Live Kitchen + Analytics (5 cols) -->
+      <div class="lg:col-span-5 space-y-6">
+        <!-- Live Kitchen Card -->
+        <div id="kitchenSection" class="bg-white rounded-2xl border border-[#E5DEC9] shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-dhaba-teal">Live Kitchen</h2>
+              <p class="text-xs text-[#556764] mt-0.5">Concurrent TaskGroup + Stove Semaphore + Open-Meteo</p>
+            </div>
+            <span id="weatherBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-dhaba-sand text-xs font-mono font-bold text-dhaba-teal">
+              <i data-lucide="cloud-sun" class="w-3.5 h-3.5 text-dhaba-saffron"></i>
+              <span>Karachi</span>
+            </span>
+          </div>
+
+          <!-- Stove Visualizers -->
+          <div id="stoveGrid" class="grid grid-cols-2 gap-3 mb-4"></div>
+
+          <button id="cookBtn" type="button"
+                  class="w-full py-3 px-4 rounded-xl bg-dhaba-saffron hover:bg-[#d8961a] active:scale-[0.99] text-dhaba-dark font-bold text-sm shadow-md shadow-dhaba-saffron/20 transition inline-flex items-center justify-center gap-2 disabled:opacity-55 disabled:cursor-not-allowed">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+            <span>Cook All Waiting Orders</span>
+          </button>
+
+          <div id="kitchenConsole" class="mt-4 rounded-xl bg-dhaba-dark text-dhaba-cream p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap min-h-[88px] border border-dhaba-teal">Kitchen standing by. Place orders and click "Cook All Waiting Orders".</div>
         </div>
 
-        <div style="display:grid; gap:24px;">
-          <div class="card">
-            <h2>Live Kitchen & Weather</h2>
-            <p id="kitchenSub" class="subtitle">Processes all waiting orders concurrently with stove limits & live Karachi weather.</p>
-            <button id="cookBtn" class="btn btn-primary" type="button" style="width:100%;">
-              Cook All Waiting Orders
+        <!-- Sales Breakdown Card -->
+        <div id="reportSection" class="bg-white rounded-2xl border border-[#E5DEC9] shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-xl font-extrabold text-dhaba-teal">Status Breakdown</h2>
+              <p class="text-xs text-[#556764] mt-0.5">Live summary synced to report.json</p>
+            </div>
+            <button id="refreshReportBtn" type="button"
+                    class="px-3 py-1.5 rounded-lg bg-dhaba-sand hover:bg-[#e5dbc5] text-xs font-semibold text-dhaba-teal transition">
+              Sync Report
             </button>
-            <div id="kitchenOutput" class="kitchen-box">Kitchen ready. Click "Cook All Waiting Orders" to start.</div>
           </div>
-
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <h2>Sales Report</h2>
-              <button id="refreshReportBtn" class="btn btn-teal" type="button" style="padding:6px 12px; font-size:0.82rem;">Update</button>
-            </div>
-            <div class="kpi-grid">
-              <div class="kpi">
-                <div class="kpi-label">Orders</div>
-                <div id="kpiOrders" class="kpi-val">0</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Revenue</div>
-                <div id="kpiRevenue" class="kpi-val">Rs 0</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Best Seller</div>
-                <div id="kpiBest" class="kpi-val">—</div>
-              </div>
-            </div>
-            <div id="kpiBreakdown" class="hint mono"></div>
-          </div>
+          <div id="breakdownBars" class="space-y-3 text-xs"></div>
         </div>
       </div>
     </section>
   </main>
 
+  <footer class="border-t border-[#E5DEC9] bg-white/60 py-5 text-center text-xs text-[#6B7C79]">
+    Dhaba Express · Powered by FastAPI, SQLite, Argon2id, asyncio TaskGroup &amp; Open-Meteo
+  </footer>
+
+  <script src="/static/app.js"></script>
   <script>
-    const state = {
-      mode: 'login',
-      csrfToken: '',
-      user: null,
-      menu: [],
-      quantities: {},
-      lockoutTimer: null,
+    const DISH_META = {
+      chai: { tag: 'Hot Beverage', desc: 'Cardamom-infused doodh patti brewed fresh.', icon: 'coffee' },
+      naan: { tag: 'Tandoor Bread', desc: 'Crisp, fluffy clay-oven flatbread brushed with ghee.', icon: 'utensils' },
+      biryani: { tag: 'Chef Special', desc: 'Fragrant basmati rice layered with spiced masala.', icon: 'soup' },
+      karahi: { tag: 'Signature Wok', desc: 'Sizzling tomato-ginger wok cooked over high flame.', icon: 'flame' },
     };
 
-    const el = (id) => document.getElementById(id);
+    const ui = {
+      menu: [],
+      orders: [],
+      quantities: {},
+      filter: 'all',
+      cooking: false,
+    };
 
-    function showAlert(targetId, message, type = 'error') {
-      const box = el(targetId);
-      box.textContent = message;
-      box.className = `alert alert-${type} show`;
-    }
+    const $ = (id) => document.getElementById(id);
 
-    function clearAlert(targetId) {
-      const box = el(targetId);
-      box.textContent = '';
-      box.className = 'alert';
-    }
+    function renderStoves(active = false) {
+      const count = DhabaClient.state.security.stoves || 2;
+      const grid = $('stoveGrid');
+      grid.replaceChildren();
+      for (let i = 1; i <= count; i++) {
+        const box = document.createElement('div');
+        box.className = active
+          ? 'rounded-xl border border-dhaba-saffron bg-amber-50 p-3 flex items-center justify-between transition'
+          : 'rounded-xl border border-[#E5DEC9] bg-dhaba-cream/70 p-3 flex items-center justify-between transition';
 
-    function startLockoutCountdown(seconds) {
-      if (state.lockoutTimer) clearInterval(state.lockoutTimer);
-      let left = Math.max(1, Number(seconds) || 10);
-      const btn = el('authSubmitBtn');
-      btn.disabled = true;
-      const tick = () => {
-        if (left <= 0) {
-          clearInterval(state.lockoutTimer);
-          state.lockoutTimer = null;
-          btn.disabled = false;
-          btn.textContent = state.mode === 'login' ? 'Log In' : 'Create Account';
-          return;
-        }
-        btn.textContent = `Please wait (${left}s)...`;
-        left -= 1;
-      };
-      tick();
-      state.lockoutTimer = setInterval(tick, 1000);
-    }
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2';
+        const dot = document.createElement('span');
+        dot.className = active
+          ? 'w-2.5 h-2.5 rounded-full bg-dhaba-spice animate-pulse'
+          : 'w-2.5 h-2.5 rounded-full bg-emerald-600';
+        const label = document.createElement('span');
+        label.className = 'text-xs font-bold text-dhaba-teal';
+        label.textContent = `Stove #${i}`;
+        left.append(dot, label);
 
-    async function apiFetch(url, options = {}) {
-      const headers = { ...(options.headers || {}) };
-      if (options.body) headers['Content-Type'] = 'application/json';
-      if (options.method && options.method !== 'GET') {
-        headers['X-CSRF-Token'] = state.csrfToken;
-      }
-      const res = await fetch(url, { ...options, headers, credentials: 'same-origin' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const err = new Error(data.detail || `Request failed (${res.status})`);
-        err.status = res.status;
-        err.retryAfter = res.headers.get('Retry-After');
-        throw err;
-      }
-      return data;
-    }
+        const stateText = document.createElement('span');
+        stateText.className = active
+          ? 'text-[11px] font-mono font-bold text-dhaba-spice'
+          : 'text-[11px] font-mono text-[#6B7C79]';
+        stateText.textContent = active ? 'COOKING' : 'IDLE';
 
-    function setAuthMode(mode) {
-      state.mode = mode;
-      clearAlert('authAlert');
-      const isLogin = mode === 'login';
-      el('tabLogin').classList.toggle('active', isLogin);
-      el('tabSignup').classList.toggle('active', !isLogin);
-      el('tabLogin').setAttribute('aria-selected', String(isLogin));
-      el('tabSignup').setAttribute('aria-selected', String(!isLogin));
-      el('authTitle').textContent = isLogin
-        ? 'Welcome back to Dhaba Express'
-        : 'Create your Dhaba Express account';
-      el('password').setAttribute('autocomplete', isLogin ? 'current-password' : 'new-password');
-      el('strengthWrap').classList.toggle('hidden', isLogin);
-      if (!state.lockoutTimer) {
-        el('authSubmitBtn').textContent = isLogin ? 'Log In' : 'Create Account';
+        box.append(left, stateText);
+        grid.append(box);
       }
     }
 
-    function updatePasswordStrength(pw) {
-      const fill = el('strengthFill');
-      const text = el('strengthText');
-      let score = 0;
-      if (pw.length >= 8) score += 1;
-      if (pw.length >= 12) score += 1;
-      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
-      if (/\d/.test(pw) && /[^a-zA-Z0-9]/.test(pw)) score += 1;
+    function renderMenu() {
+      const grid = $('menuGrid');
+      grid.replaceChildren();
+      const loggedIn = Boolean(DhabaClient.state.user);
 
-      const levels = [
-        { pct: '15%', color: '#c84b31', label: 'Too short (minimum 8 characters)' },
-        { pct: '40%', color: '#d97706', label: 'Fair — add numbers or symbols' },
-        { pct: '70%', color: '#e9a825', label: 'Good password' },
-        { pct: '100%', color: '#1f7a5a', label: 'Strong password' },
-      ];
-      const idx = pw.length < 8 ? 0 : Math.min(3, Math.max(1, score - 1));
-      fill.style.width = pw ? levels[idx].pct : '0%';
-      fill.style.background = levels[idx].color;
-      text.textContent = pw ? levels[idx].label : 'Enter at least 8 characters';
-    }
+      for (const dish of ui.menu) {
+        if (!ui.quantities[dish.name]) ui.quantities[dish.name] = 1;
+        const meta = DISH_META[dish.name] || { tag: 'Dhaba Classic', desc: 'Prepared fresh to order.', icon: 'utensils' };
 
-    function renderMenu(containerId, interactive) {
-      const container = el(containerId);
-      container.replaceChildren();
-      for (const dish of state.menu) {
-        if (!state.quantities[dish.name]) state.quantities[dish.name] = 1;
         const card = document.createElement('div');
-        card.className = 'dish-card';
+        card.className = 'bg-white rounded-2xl border border-[#E5DEC9] p-5 shadow-sm hover:shadow-md hover:border-dhaba-saffron/70 transition flex flex-col justify-between gap-4';
 
-        const head = document.createElement('div');
-        head.className = 'dish-head';
-        const name = document.createElement('span');
-        name.className = 'dish-name';
+        // Top tags
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2';
+        const tag = document.createElement('span');
+        tag.className = 'px-2.5 py-0.5 rounded-full bg-dhaba-sand text-[11px] font-semibold text-dhaba-teal';
+        tag.textContent = meta.tag;
+        const cookBadge = document.createElement('span');
+        cookBadge.className = 'text-[11px] font-mono text-[#6B7C79]';
+        cookBadge.textContent = `${dish.cook_seconds}s cook`;
+        top.append(tag, cookBadge);
+
+        // Title & description
+        const body = document.createElement('div');
+        const titleRow = document.createElement('div');
+        titleRow.className = 'flex items-baseline justify-between gap-2 mt-1';
+        const name = document.createElement('h3');
+        name.className = 'font-display text-xl font-extrabold text-dhaba-teal capitalize';
         name.textContent = dish.name;
         const price = document.createElement('span');
-        price.className = 'dish-price';
+        price.className = 'font-mono text-lg font-bold text-dhaba-spice';
         price.textContent = `Rs ${dish.price}`;
-        head.append(name, price);
+        titleRow.append(name, price);
 
-        const meta = document.createElement('div');
-        meta.className = 'dish-meta';
-        meta.textContent = `Cook time: ${dish.cook_seconds}s`;
+        const desc = document.createElement('p');
+        desc.className = 'text-xs text-[#556764] mt-1.5 leading-relaxed';
+        desc.textContent = meta.desc;
+        body.append(titleRow, desc);
 
-        card.append(head, meta);
+        card.append(top, body);
 
-        if (interactive) {
-          const row = document.createElement('div');
-          row.className = 'qty-row';
+        if (loggedIn) {
+          const footer = document.createElement('div');
+          footer.className = 'pt-3 border-t border-[#F3EDE0] flex items-center justify-between gap-2';
 
           const stepper = document.createElement('div');
-          stepper.className = 'stepper';
+          stepper.className = 'inline-flex items-center rounded-xl border border-[#DFD6C3] bg-dhaba-cream';
           const minus = document.createElement('button');
           minus.type = 'button';
+          minus.className = 'w-8 h-8 font-bold text-dhaba-teal hover:bg-dhaba-sand rounded-l-xl';
           minus.textContent = '−';
-          const qtyVal = document.createElement('span');
-          qtyVal.textContent = String(state.quantities[dish.name]);
+          const qtyText = document.createElement('span');
+          qtyText.className = 'w-8 text-center font-mono text-xs font-bold text-dhaba-teal';
+          qtyText.textContent = String(ui.quantities[dish.name]);
           const plus = document.createElement('button');
           plus.type = 'button';
+          plus.className = 'w-8 h-8 font-bold text-dhaba-teal hover:bg-dhaba-sand rounded-r-xl';
           plus.textContent = '+';
-
-          minus.addEventListener('click', () => {
-            state.quantities[dish.name] = Math.max(1, state.quantities[dish.name] - 1);
-            qtyVal.textContent = String(state.quantities[dish.name]);
-          });
-          plus.addEventListener('click', () => {
-            state.quantities[dish.name] = Math.min(20, state.quantities[dish.name] + 1);
-            qtyVal.textContent = String(state.quantities[dish.name]);
-          });
-          stepper.append(minus, qtyVal, plus);
 
           const orderBtn = document.createElement('button');
           orderBtn.type = 'button';
-          orderBtn.className = 'btn btn-primary';
-          orderBtn.style.padding = '7px 12px';
-          orderBtn.style.fontSize = '0.84rem';
-          orderBtn.textContent = 'Order';
-          orderBtn.addEventListener('click', () => placeOrder(dish.name, state.quantities[dish.name], orderBtn));
+          orderBtn.className = 'flex-1 py-2 px-3 rounded-xl bg-dhaba-teal hover:bg-dhaba-dark text-dhaba-cream text-xs font-bold transition disabled:opacity-50';
+          const updateBtnText = () => {
+            orderBtn.textContent = `Order · Rs ${dish.price * ui.quantities[dish.name]}`;
+          };
+          updateBtnText();
 
-          row.append(stepper, orderBtn);
-          card.append(row);
+          minus.addEventListener('click', () => {
+            ui.quantities[dish.name] = Math.max(1, ui.quantities[dish.name] - 1);
+            qtyText.textContent = String(ui.quantities[dish.name]);
+            updateBtnText();
+          });
+          plus.addEventListener('click', () => {
+            ui.quantities[dish.name] = Math.min(20, ui.quantities[dish.name] + 1);
+            qtyText.textContent = String(ui.quantities[dish.name]);
+            updateBtnText();
+          });
+          orderBtn.addEventListener('click', () => placeOrder(dish.name, ui.quantities[dish.name], orderBtn));
+
+          stepper.append(minus, qtyText, plus);
+          footer.append(stepper, orderBtn);
+          card.append(footer);
+        } else {
+          const cta = document.createElement('a');
+          cta.href = '/login';
+          cta.className = 'mt-1 block text-center py-2 px-3 rounded-xl bg-dhaba-sand hover:bg-dhaba-saffron/30 text-dhaba-teal text-xs font-bold transition';
+          cta.textContent = 'Sign in to order';
+          card.append(cta);
         }
 
-        container.append(card);
+        grid.append(card);
       }
     }
 
+    function statusClasses(status) {
+      const map = {
+        placed: 'bg-amber-100 text-amber-900 border-amber-200',
+        paid: 'bg-sky-100 text-sky-900 border-sky-200',
+        cooked: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+        delivered: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        failed: 'bg-red-100 text-red-900 border-red-200',
+        cancelled: 'bg-stone-200 text-stone-700 border-stone-300',
+      };
+      return map[status] || 'bg-stone-100 text-stone-800 border-stone-200';
+    }
+
+    function renderOrders() {
+      const container = $('ordersContainer');
+      container.replaceChildren();
+
+      const filtered = ui.orders
+        .slice()
+        .reverse()
+        .filter((o) => ui.filter === 'all' || o.status === ui.filter);
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'p-10 text-center text-sm text-[#6B7C79]';
+        empty.textContent = ui.filter === 'all'
+          ? 'No orders placed yet. Pick a dish from the menu above!'
+          : `No orders with status "${ui.filter}".`;
+        container.append(empty);
+        return;
+      }
+
+      for (const o of filtered) {
+        const row = document.createElement('div');
+        row.className = 'px-6 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-dhaba-cream/40 transition';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3.5';
+
+        const idChip = document.createElement('span');
+        idChip.className = 'font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-dhaba-sand text-dhaba-teal';
+        idChip.textContent = `#${String(o.id).padStart(3, '0')}`;
+
+        const info = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'text-sm font-bold text-dhaba-teal capitalize';
+        title.textContent = `${o.quantity} × ${o.dish}`;
+        const price = document.createElement('div');
+        price.className = 'text-xs font-mono text-[#556764]';
+        price.textContent = `Rs ${o.total}`;
+        info.append(title, price);
+        left.append(idChip, info);
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-2.5';
+
+        const pill = document.createElement('span');
+        pill.className = `px-2.5 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wide ${statusClasses(o.status)}`;
+        pill.textContent = o.status;
+        right.append(pill);
+
+        if (o.status === 'placed') {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'px-3 py-1 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-dhaba-spice transition disabled:opacity-50';
+          cancelBtn.textContent = 'Cancel';
+          cancelBtn.addEventListener('click', () => cancelOrder(o.id, cancelBtn));
+          right.append(cancelBtn);
+        }
+
+        row.append(left, right);
+        container.append(row);
+      }
+    }
+
+    function renderBreakdown(report) {
+      const host = $('breakdownBars');
+      host.replaceChildren();
+      const entries = Object.entries(report.by_status || {});
+      if (!entries.length) {
+        const p = document.createElement('p');
+        p.className = 'text-xs text-[#6B7C79]';
+        p.textContent = 'No orders recorded yet.';
+        host.append(p);
+        return;
+      }
+      const total = Math.max(1, report.orders || 1);
+      for (const [status, count] of entries) {
+        const pct = Math.round((count / total) * 100);
+        const wrap = document.createElement('div');
+
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between mb-1';
+        const name = document.createElement('span');
+        name.className = 'font-semibold capitalize text-dhaba-teal';
+        name.textContent = status;
+        const val = document.createElement('span');
+        val.className = 'font-mono text-[#556764]';
+        val.textContent = `${count} (${pct}%)`;
+        head.append(name, val);
+
+        const track = document.createElement('div');
+        track.className = 'h-2 rounded-full bg-dhaba-sand overflow-hidden';
+        const bar = document.createElement('div');
+        const barColor =
+          status === 'delivered'
+            ? 'bg-emerald-600'
+            : status === 'placed'
+            ? 'bg-dhaba-saffron'
+            : status === 'failed' || status === 'cancelled'
+            ? 'bg-dhaba-spice'
+            : 'bg-dhaba-teal';
+        bar.className = `h-full rounded-full ${barColor}`;
+        bar.style.width = `${pct}%`;
+        track.append(bar);
+
+        wrap.append(head, track);
+        host.append(wrap);
+      }
+    }
+
+    async function loadOrders() {
+      const data = await DhabaClient.apiFetch('/api/orders/me');
+      ui.orders = data.orders;
+      renderOrders();
+    }
+
+    async function loadReport() {
+      const rep = await DhabaClient.apiFetch('/api/reports/summary');
+      $('kpiOrders').textContent = String(rep.orders);
+      $('kpiRevenue').textContent = `Rs ${rep.revenue}`;
+      $('kpiBest').textContent = rep.best_seller || '—';
+      renderBreakdown(rep);
+    }
+
     async function placeOrder(dish, quantity, btn) {
-      clearAlert('globalAlert');
       btn.disabled = true;
       try {
-        const res = await apiFetch('/api/orders', {
+        const res = await DhabaClient.apiFetch('/api/orders', {
           method: 'POST',
           body: JSON.stringify({ dish, quantity }),
         });
         const o = res.order;
-        showAlert('globalAlert', `Order #${o.id} placed: ${o.quantity} × ${o.dish} (Rs ${o.total})`, 'success');
-        await Promise.all([loadMyOrders(), loadReport()]);
+        DhabaClient.showToast(`Order #${o.id} placed: ${o.quantity} × ${o.dish} (Rs ${o.total})`, 'success');
+        await Promise.all([loadOrders(), loadReport()]);
       } catch (err) {
-        showAlert('globalAlert', err.message, err.status === 429 ? 'warn' : 'error');
+        DhabaClient.showToast(err.message, err.status === 429 ? 'warn' : 'error');
       } finally {
         btn.disabled = false;
       }
     }
 
     async function cancelOrder(orderId, btn) {
-      clearAlert('globalAlert');
       btn.disabled = true;
       try {
-        await apiFetch(`/api/orders/${orderId}/cancel`, { method: 'POST' });
-        showAlert('globalAlert', `Order #${orderId} cancelled.`, 'success');
-        await Promise.all([loadMyOrders(), loadReport()]);
+        await DhabaClient.apiFetch(`/api/orders/${orderId}/cancel`, { method: 'POST' });
+        DhabaClient.showToast(`Order #${orderId} cancelled.`, 'success');
+        await Promise.all([loadOrders(), loadReport()]);
       } catch (err) {
-        showAlert('globalAlert', err.message, 'error');
+        DhabaClient.showToast(err.message, 'error');
         btn.disabled = false;
       }
     }
 
-    async function loadMyOrders() {
-      const list = el('ordersList');
-      try {
-        const data = await apiFetch('/api/orders/me');
-        list.replaceChildren();
-        if (!data.orders.length) {
-          const empty = document.createElement('p');
-          empty.className = 'subtitle';
-          empty.textContent = 'No orders yet. Pick a dish from the menu above!';
-          list.append(empty);
-          return;
-        }
-        for (const o of data.orders.slice().reverse()) {
-          const item = document.createElement('div');
-          item.className = 'order-item';
-
-          const left = document.createElement('div');
-          const title = document.createElement('div');
-          title.style.fontWeight = '600';
-          title.textContent = `Order #${o.id} — ${o.quantity} × ${o.dish}`;
-          const total = document.createElement('div');
-          total.className = 'hint mono';
-          total.textContent = `Rs ${o.total}`;
-          left.append(title, total);
-
-          const right = document.createElement('div');
-          right.style.display = 'flex';
-          right.style.alignItems = 'center';
-          right.style.gap = '10px';
-
-          const pill = document.createElement('span');
-          pill.className = `status-pill status-${o.status}`;
-          pill.textContent = o.status;
-          right.append(pill);
-
-          if (o.status === 'placed') {
-            const cancelBtn = document.createElement('button');
-            cancelBtn.type = 'button';
-            cancelBtn.className = 'btn btn-danger';
-            cancelBtn.textContent = 'Cancel';
-            cancelBtn.addEventListener('click', () => cancelOrder(o.id, cancelBtn));
-            right.append(cancelBtn);
-          }
-
-          item.append(left, right);
-          list.append(item);
-        }
-      } catch (err) {
-        showAlert('globalAlert', err.message, 'error');
-      }
-    }
-
-    async function loadReport() {
-      try {
-        const rep = await apiFetch('/api/reports/summary');
-        el('kpiOrders').textContent = String(rep.orders);
-        el('kpiRevenue').textContent = `Rs ${rep.revenue}`;
-        el('kpiBest').textContent = rep.best_seller || '—';
-        const parts = Object.entries(rep.by_status || {}).map(([k, v]) => `${k}: ${v}`);
-        el('kpiBreakdown').textContent = parts.length ? `Status breakdown: ${parts.join(' · ')}` : 'No orders recorded yet.';
-      } catch (err) {
-        // Ignore if not logged in
-      }
-    }
-
-    function syncUI() {
-      const loggedIn = Boolean(state.user);
-      el('authSection').classList.toggle('hidden', loggedIn);
-      el('appSection').classList.toggle('hidden', !loggedIn);
-      el('userPill').classList.toggle('hidden', !loggedIn);
-      el('logoutBtn').classList.toggle('hidden', !loggedIn);
-
-      if (loggedIn) {
-        el('userPill').textContent = `@${state.user.username}`;
-        renderMenu('authMenuGrid', true);
-        loadMyOrders();
-        loadReport();
-      } else {
-        renderMenu('guestMenuGrid', false);
-      }
-    }
-
-    // Event bindings
-    el('tabLogin').addEventListener('click', () => setAuthMode('login'));
-    el('tabSignup').addEventListener('click', () => setAuthMode('signup'));
-
-    el('togglePw').addEventListener('click', () => {
-      const pw = el('password');
-      const hidden = pw.type === 'password';
-      pw.type = hidden ? 'text' : 'password';
-      el('togglePw').textContent = hidden ? 'Hide' : 'Show';
-    });
-
-    el('password').addEventListener('input', (e) => {
-      if (state.mode === 'signup') updatePasswordStrength(e.target.value);
-    });
-
-    el('authForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearAlert('authAlert');
-      clearAlert('globalAlert');
-
-      const username = el('username').value.trim();
-      const password = el('password').value;
-      const website = el('website').value;
-
-      if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
-        showAlert('authAlert', 'Username must be 3–24 characters (letters, numbers, _, -).', 'error');
-        return;
-      }
-      if (password.length < 8) {
-        showAlert('authAlert', 'Password must be at least 8 characters long.', 'error');
-        return;
-      }
-
-      const btn = el('authSubmitBtn');
+    async function runKitchen() {
+      const btn = $('cookBtn');
+      const out = $('kitchenConsole');
       btn.disabled = true;
-      btn.textContent = state.mode === 'login' ? 'Verifying...' : 'Creating account...';
-
+      renderStoves(true);
+      out.textContent = 'Starting TaskGroup: verifying payments, firing stoves, fetching Karachi weather...';
       try {
-        const endpoint = state.mode === 'login' ? '/api/auth/login' : '/api/auth/register';
-        const data = await apiFetch(endpoint, {
-          method: 'POST',
-          body: JSON.stringify({ username, password, website }),
-        });
-        state.csrfToken = data.csrf_token;
-        state.user = data.user;
-        el('password').value = '';
-        showAlert('globalAlert', data.message, 'success');
-        syncUI();
-      } catch (err) {
-        showAlert('authAlert', err.message, err.status === 429 ? 'warn' : 'error');
-        if (err.status === 429 && err.retryAfter) {
-          startLockoutCountdown(err.retryAfter);
-        } else {
-          btn.disabled = false;
-          btn.textContent = state.mode === 'login' ? 'Log In' : 'Create Account';
-        }
-      }
-    });
+        const data = await DhabaClient.apiFetch('/api/kitchen/cook', { method: 'POST' });
+        const eta = data.delivery_minutes;
+        const rainText = eta > 30 ? `${eta} min (Rain delay)` : `${eta} min (Clear)`;
+        $('weatherBadge').querySelector('span').textContent = rainText;
+        $('kpiEta').textContent = `Karachi ETA: ${rainText}`;
 
-    el('logoutBtn').addEventListener('click', async () => {
-      try {
-        const data = await apiFetch('/api/auth/logout', { method: 'POST' });
-        state.csrfToken = data.csrf_token;
-        state.user = null;
-        clearAlert('globalAlert');
-        showAlert('authAlert', data.message, 'success');
-        syncUI();
-      } catch (err) {
-        showAlert('globalAlert', err.message, 'error');
-      }
-    });
-
-    el('refreshOrdersBtn').addEventListener('click', loadMyOrders);
-    el('refreshReportBtn').addEventListener('click', loadReport);
-
-    el('cookBtn').addEventListener('click', async () => {
-      const btn = el('cookBtn');
-      const out = el('kitchenOutput');
-      btn.disabled = true;
-      out.textContent = 'Processing payments, cooking on stoves, checking Karachi weather...';
-      try {
-        const data = await apiFetch('/api/kitchen/cook', { method: 'POST' });
         if (!data.processed.length) {
-          out.textContent = `No waiting orders.\nDelivery time today: ${data.delivery_minutes} minutes`;
+          out.textContent = `No waiting orders to cook.\nLive Karachi delivery ETA: ${eta} minutes.`;
         } else {
-          const lines = data.processed.map((o) => `Order #${o.id} (${o.dish}): ${o.status}`);
-          lines.push(`\nDelivery time today: ${data.delivery_minutes} minutes`);
+          const lines = data.processed.map(
+            (o) => `[#${String(o.id).padStart(3, '0')}] ${o.quantity}x ${o.dish} -> ${o.status.toUpperCase()}`
+          );
+          lines.push(`\nDelivery ETA today: ${eta} minutes`);
           out.textContent = lines.join('\n');
+          DhabaClient.showToast(`Kitchen finished ${data.processed.length} order(s)!`, 'success');
         }
-        await Promise.all([loadMyOrders(), loadReport()]);
+        await Promise.all([loadOrders(), loadReport()]);
       } catch (err) {
         out.textContent = `Error: ${err.message}`;
-        showAlert('globalAlert', err.message, err.status === 429 ? 'warn' : 'error');
+        DhabaClient.showToast(err.message, err.status === 429 ? 'warn' : 'error');
       } finally {
+        renderStoves(false);
         btn.disabled = false;
-      }
-    });
-
-    async function init() {
-      try {
-        const [sessionData, menuData] = await Promise.all([
-          apiFetch('/api/csrf'),
-          apiFetch('/api/menu'),
-        ]);
-        state.csrfToken = sessionData.csrf_token;
-        state.user = sessionData.user;
-        state.menu = menuData.menu;
-        el('kitchenSub').textContent =
-          `Processes all waiting orders concurrently (${sessionData.security.stoves} stoves) & live Karachi weather.`;
-        syncUI();
-      } catch (err) {
-        showAlert('globalAlert', 'Could not connect to Dhaba Express backend.', 'error');
       }
     }
 
-    init();
+    function syncView() {
+      const user = DhabaClient.state.user;
+      const loggedIn = Boolean(user);
+
+      $('guestHero').classList.toggle('hidden', loggedIn);
+      $('guestActions').classList.toggle('hidden', loggedIn);
+      $('userActions').classList.toggle('hidden', !loggedIn);
+      $('userActions').classList.toggle('flex', loggedIn);
+      $('kpiStrip').classList.toggle('hidden', !loggedIn);
+      $('dashboardWorkspace').classList.toggle('hidden', !loggedIn);
+
+      if (loggedIn) {
+        $('userHandle').textContent = `@${user.username}`;
+        $('kpiStoves').textContent = `${DhabaClient.state.security.stoves} Stoves`;
+        $('menuSubtitle').textContent = 'Choose quantity (1–20) and place your order directly.';
+        renderStoves(false);
+      } else {
+        $('menuSubtitle').textContent = 'Sign in or create an account to start ordering.';
+      }
+      renderMenu();
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ui.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const active = b.dataset.filter === ui.filter;
+          b.className = active
+            ? 'filter-btn px-2.5 py-1 rounded-lg bg-dhaba-teal text-white'
+            : 'filter-btn px-2.5 py-1 rounded-lg text-dhaba-teal';
+        });
+        renderOrders();
+      });
+    });
+
+    $('cookBtn').addEventListener('click', runKitchen);
+    $('refreshOrdersBtn').addEventListener('click', () => loadOrders().then(() => DhabaClient.showToast('Orders refreshed.')));
+    $('refreshReportBtn').addEventListener('click', () => loadReport().then(() => DhabaClient.showToast('Sales report synced.')));
+
+    $('logoutBtn').addEventListener('click', async () => {
+      try {
+        const res = await DhabaClient.apiFetch('/api/auth/logout', { method: 'POST' });
+        DhabaClient.state.csrfToken = res.csrf_token;
+        DhabaClient.state.user = null;
+        DhabaClient.showToast('Logged out safely.');
+        syncView();
+      } catch (err) {
+        DhabaClient.showToast(err.message, 'error');
+      }
+    });
+
+    async function boot() {
+      lucide.createIcons();
+      try {
+        const [, menuData] = await Promise.all([
+          DhabaClient.initSession(),
+          DhabaClient.apiFetch('/api/menu'),
+        ]);
+        ui.menu = menuData.menu;
+        syncView();
+        if (DhabaClient.state.user) {
+          await Promise.all([loadOrders(), loadReport()]);
+        }
+      } catch (err) {
+        DhabaClient.showBanner($('globalBanner'), 'Could not connect to Dhaba Express backend.', 'error');
+      }
+    }
+
+    boot();
   </script>
 </body>
 </html>

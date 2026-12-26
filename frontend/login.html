@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Dhaba Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dhaba: {
+              teal: '#103431',
+              dark: '#0A2422',
+              saffron: '#E9A825',
+              spice: '#C84B31',
+              cream: '#F9F6EE',
+              sand: '#EFE8D8',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-dhaba-cream text-[#162422] antialiased min-h-screen">
+  <div class="min-h-screen grid lg:grid-cols-12">
+    <!-- Left Brand & Security Showcase -->
+    <aside class="lg:col-span-5 bg-gradient-to-br from-dhaba-teal via-[#0D2C29] to-dhaba-dark text-dhaba-cream p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-dhaba-saffron/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-dhaba-spice/20 blur-3xl"></div>
+
+      <div class="relative z-10">
+        <a href="/" class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-dhaba-saffron/90 hover:text-dhaba-saffron mb-8">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Back to Dhaba Express
+        </a>
+        <img src="/assets/logo.svg" alt="Dhaba Express Logo" class="w-full max-w-[300px] mb-8 drop-shadow-lg" />
+        <h1 class="font-display text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+          Hot from the tandoor, <span class="text-dhaba-saffron">secured end-to-end.</span>
+        </h1>
+        <p class="mt-4 text-sm text-dhaba-cream/75 leading-relaxed">
+          Sign in to place orders, track concurrent stove cooking, check live Karachi delivery estimates, and view real-time revenue analytics.
+        </p>
+      </div>
+
+      <div class="relative z-10 mt-10 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-widest text-dhaba-saffron/80">Active Login Defenses</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-start gap-2.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-dhaba-saffron shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-semibold text-white">Argon2id Verified</div>
+              <div class="text-dhaba-cream/65">Zero plaintext passwords</div>
+            </div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-start gap-2.5">
+            <i data-lucide="lock" class="w-4 h-4 text-dhaba-saffron shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-semibold text-white">5-Attempt Lockout</div>
+              <div class="text-dhaba-cream/65">60s brute-force cooldown</div>
+            </div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-start gap-2.5">
+            <i data-lucide="cookie" class="w-4 h-4 text-dhaba-saffron shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-semibold text-white">HttpOnly + CSRF</div>
+              <div class="text-dhaba-cream/65">Rotated session cookies</div>
+            </div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-3 flex items-start gap-2.5">
+            <i data-lucide="bot-off" class="w-4 h-4 text-dhaba-saffron shrink-0 mt-0.5"></i>
+            <div>
+              <div class="font-semibold text-white">Anti-Spam Shield</div>
+              <div class="text-dhaba-cream/65">Honeypot + 10/min limit</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Sign-In Form -->
+    <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-10 lg:p-16">
+      <div class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-xl shadow-dhaba-teal/5 border border-[#E5DEC9] p-8">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-dhaba-teal">Sign in</h2>
+              <p class="text-sm text-[#556764] mt-1">Enter your credentials to access your kitchen dashboard.</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-dhaba-sand flex items-center justify-center text-dhaba-teal">
+              <i data-lucide="log-in" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div id="loginBanner" class="hidden mb-5 px-4 py-3 rounded-xl border text-sm font-medium" role="alert"></div>
+
+          <form id="loginForm" class="space-y-5" novalidate>
+            <!-- Anti-spam honeypot field (invisible to humans) -->
+            <div class="sr-only" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div>
+              <label for="username" class="block text-sm font-semibold text-dhaba-teal mb-1.5">Username</label>
+              <div class="relative">
+                <i data-lucide="user" class="w-4 h-4 text-[#738481] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="username" name="username" type="text" required minlength="3" maxlength="24"
+                       autocomplete="username" placeholder="e.g. sara_99"
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D8D0BC] bg-[#FFFDF9] text-sm focus:outline-none focus:ring-2 focus:ring-dhaba-teal/25 focus:border-dhaba-teal transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="password" class="block text-sm font-semibold text-dhaba-teal mb-1.5">Password</label>
+              <div class="relative">
+                <i data-lucide="key-round" class="w-4 h-4 text-[#738481] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="password" name="password" type="password" required minlength="8" maxlength="128"
+                       autocomplete="current-password" placeholder="Enter your password"
+                       class="w-full pl-10 pr-16 py-2.5 rounded-xl border border-[#D8D0BC] bg-[#FFFDF9] text-sm focus:outline-none focus:ring-2 focus:ring-dhaba-teal/25 focus:border-dhaba-teal transition" />
+                <button id="togglePw" type="button"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#556764] hover:text-dhaba-teal px-1.5 py-1">
+                  Show
+                </button>
+              </div>
+              <p class="mt-1.5 text-xs text-[#6B7C79]">
+                Wrong username and wrong password return the same generic error to prevent account enumeration.
+              </p>
+            </div>
+
+            <button id="submitBtn" type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-dhaba-saffron hover:bg-[#d8961a] active:scale-[0.99] text-dhaba-dark font-bold text-sm shadow-md shadow-dhaba-saffron/25 transition disabled:opacity-55 disabled:cursor-not-allowed">
+              Sign In to Dashboard
+            </button>
+          </form>
+
+          <div class="mt-6 pt-6 border-t border-[#EFE8D8] flex items-center justify-between text-sm">
+            <span class="text-[#556764]">New to Dhaba Express?</span>
+            <a href="/signup" class="font-bold text-dhaba-teal hover:text-dhaba-spice transition inline-flex items-center gap-1">
+              Create account <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    lucide.createIcons();
+
+    const banner = document.getElementById('loginBanner');
+    const submitBtn = document.getElementById('submitBtn');
+    const pwInput = document.getElementById('password');
+    const togglePw = document.getElementById('togglePw');
+    let cooldownTimer = null;
+
+    togglePw.addEventListener('click', () => {
+      const hidden = pwInput.type === 'password';
+      pwInput.type = hidden ? 'text' : 'password';
+      togglePw.textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    async function boot() {
+      try {
+        const data = await DhabaClient.initSession();
+        if (data.user) {
+          window.location.replace('/');
+        }
+      } catch (err) {
+        DhabaClient.showBanner(banner, 'Unable to initialize secure session. Please refresh.', 'error');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      DhabaClient.hideBanner(banner);
+
+      const username = document.getElementById('username').value.trim();
+      const password = pwInput.value;
+      const website = document.getElementById('website').value;
+
+      if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
+        DhabaClient.showBanner(banner, 'Username must be 3–24 characters (letters, numbers, _, -).', 'error');
+        return;
+      }
+      if (password.length < 8) {
+        DhabaClient.showBanner(banner, 'Password must be at least 8 characters.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying with Argon2id...';
+
+      try {
+        await DhabaClient.apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password, website }),
+        });
+        DhabaClient.showBanner(banner, 'Signed in! Redirecting to dashboard...', 'success');
+        window.location.replace('/');
+      } catch (err) {
+        DhabaClient.showBanner(banner, err.message, err.status === 429 ? 'warn' : 'error');
+        if (err.status === 429 && err.retryAfter) {
+          if (cooldownTimer) clearInterval(cooldownTimer);
+          cooldownTimer = DhabaClient.startCooldown(submitBtn, err.retryAfter, 'Sign In to Dashboard');
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In to Dashboard';
+        }
+      }
+    });
+
+    boot();
+  </script>
+</body>
+</html>

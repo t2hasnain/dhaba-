@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — Dhaba Express</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dhaba: {
+              teal: '#103431',
+              dark: '#0A2422',
+              saffron: '#E9A825',
+              spice: '#C84B31',
+              cream: '#F9F6EE',
+              sand: '#EFE8D8',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-dhaba-cream text-[#162422] antialiased min-h-screen">
+  <div class="min-h-screen grid lg:grid-cols-12">
+    <!-- Left Brand & Guarantees -->
+    <aside class="lg:col-span-5 bg-gradient-to-br from-dhaba-teal via-[#0D2C29] to-dhaba-dark text-dhaba-cream p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-dhaba-saffron/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-dhaba-spice/20 blur-3xl"></div>
+
+      <div class="relative z-10">
+        <a href="/" class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-dhaba-saffron/90 hover:text-dhaba-saffron mb-8">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Back to Dhaba Express
+        </a>
+        <img src="/assets/logo.svg" alt="Dhaba Express Logo" class="w-full max-w-[300px] mb-8 drop-shadow-lg" />
+        <h1 class="font-display text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+          Join the fastest <span class="text-dhaba-saffron">virtual dhaba</span> in town.
+        </h1>
+        <p class="mt-4 text-sm text-dhaba-cream/75 leading-relaxed">
+          Create your account in seconds. Your password is hashed with Argon2id before it ever touches our local SQLite database.
+        </p>
+      </div>
+
+      <div class="relative z-10 mt-10 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-widest text-dhaba-saffron/80">Signup Security & Anti-Spam</div>
+        <ul class="space-y-2.5 text-xs text-dhaba-cream/85">
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-dhaba-saffron/20 text-dhaba-saffron flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+            Strict username sanitization (`[a-zA-Z0-9_-]`) prevents XSS & SQLi
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-dhaba-saffron/20 text-dhaba-saffron flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+            Sliding-window rate limit (max 5 signups/minute per IP)
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-dhaba-saffron/20 text-dhaba-saffron flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+            Invisible honeypot trap automatically blocks automated spam bots
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-dhaba-saffron/20 text-dhaba-saffron flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            </span>
+            Session ID rotates on registration to stop session fixation
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Right Sign-Up Form -->
+    <main class="lg:col-span-7 flex items-center justify-center p-6 sm:p-10 lg:p-16">
+      <div class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-xl shadow-dhaba-teal/5 border border-[#E5DEC9] p-8">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="font-display text-2xl font-extrabold text-dhaba-teal">Create account</h2>
+              <p class="text-sm text-[#556764] mt-1">Start ordering chai, naan, biryani, and karahi.</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-dhaba-sand flex items-center justify-center text-dhaba-teal">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div id="signupBanner" class="hidden mb-5 px-4 py-3 rounded-xl border text-sm font-medium" role="alert"></div>
+
+          <form id="signupForm" class="space-y-4" novalidate>
+            <!-- Anti-spam honeypot field -->
+            <div class="sr-only" aria-hidden="true">
+              <label for="website">Leave blank</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="username" class="text-sm font-semibold text-dhaba-teal">Username</label>
+                <span id="userStatus" class="text-xs font-mono text-[#6B7C79]">3–24 chars</span>
+              </div>
+              <div class="relative">
+                <i data-lucide="at-sign" class="w-4 h-4 text-[#738481] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="username" name="username" type="text" required minlength="3" maxlength="24"
+                       autocomplete="username" placeholder="e.g. hasnain_dev"
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D8D0BC] bg-[#FFFDF9] text-sm focus:outline-none focus:ring-2 focus:ring-dhaba-teal/25 focus:border-dhaba-teal transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="password" class="block text-sm font-semibold text-dhaba-teal mb-1.5">Password</label>
+              <div class="relative">
+                <i data-lucide="key-round" class="w-4 h-4 text-[#738481] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="password" name="password" type="password" required minlength="8" maxlength="128"
+                       autocomplete="new-password" placeholder="At least 8 characters"
+                       class="w-full pl-10 pr-16 py-2.5 rounded-xl border border-[#D8D0BC] bg-[#FFFDF9] text-sm focus:outline-none focus:ring-2 focus:ring-dhaba-teal/25 focus:border-dhaba-teal transition" />
+                <button id="togglePw" type="button"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#556764] hover:text-dhaba-teal px-1.5 py-1">
+                  Show
+                </button>
+              </div>
+
+              <!-- 4-segment strength meter -->
+              <div class="grid grid-cols-4 gap-1.5 mt-2.5">
+                <div id="seg1" class="h-1.5 rounded-full bg-dhaba-sand transition-colors"></div>
+                <div id="seg2" class="h-1.5 rounded-full bg-dhaba-sand transition-colors"></div>
+                <div id="seg3" class="h-1.5 rounded-full bg-dhaba-sand transition-colors"></div>
+                <div id="seg4" class="h-1.5 rounded-full bg-dhaba-sand transition-colors"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1.5 text-xs">
+                <span id="strengthLabel" class="font-medium text-[#6B7C79]">Enter a strong password</span>
+              </div>
+
+              <!-- Live password checklist -->
+              <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-xs text-[#6B7C79]">
+                <div id="ruleLen" class="flex items-center gap-1.5"><span>○</span> 8+ characters</div>
+                <div id="ruleCase" class="flex items-center gap-1.5"><span>○</span> Upper & lower</div>
+                <div id="ruleNum" class="flex items-center gap-1.5"><span>○</span> A number</div>
+                <div id="ruleSym" class="flex items-center gap-1.5"><span>○</span> A symbol</div>
+              </div>
+            </div>
+
+            <div>
+              <label for="confirmPassword" class="block text-sm font-semibold text-dhaba-teal mb-1.5">Confirm Password</label>
+              <div class="relative">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#738481] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" maxlength="128"
+                       autocomplete="new-password" placeholder="Re-enter your password"
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#D8D0BC] bg-[#FFFDF9] text-sm focus:outline-none focus:ring-2 focus:ring-dhaba-teal/25 focus:border-dhaba-teal transition" />
+              </div>
+              <div id="matchHint" class="mt-1 text-xs text-[#6B7C79] hidden"></div>
+            </div>
+
+            <button id="submitBtn" type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-dhaba-teal hover:bg-dhaba-dark active:scale-[0.99] text-dhaba-cream font-bold text-sm shadow-md shadow-dhaba-teal/20 transition disabled:opacity-55 disabled:cursor-not-allowed mt-2">
+              Create Secure Account
+            </button>
+          </form>
+
+          <div class="mt-6 pt-6 border-t border-[#EFE8D8] flex items-center justify-between text-sm">
+            <span class="text-[#556764]">Already registered?</span>
+            <a href="/login" class="font-bold text-dhaba-teal hover:text-dhaba-spice transition inline-flex items-center gap-1">
+              Sign in <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    lucide.createIcons();
+
+    const banner = document.getElementById('signupBanner');
+    const submitBtn = document.getElementById('submitBtn');
+    const userInput = document.getElementById('username');
+    const userStatus = document.getElementById('userStatus');
+    const pwInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    const matchHint = document.getElementById('matchHint');
+    const togglePw = document.getElementById('togglePw');
+    let cooldownTimer = null;
+
+    togglePw.addEventListener('click', () => {
+      const hidden = pwInput.type === 'password';
+      pwInput.type = hidden ? 'text' : 'password';
+      confirmInput.type = hidden ? 'text' : 'password';
+      togglePw.textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    userInput.addEventListener('input', () => {
+      const val = userInput.value.trim();
+      if (!val) {
+        userStatus.textContent = '3–24 chars';
+        userStatus.className = 'text-xs font-mono text-[#6B7C79]';
+      } else if (/^[a-zA-Z0-9_-]{3,24}$/.test(val)) {
+        userStatus.textContent = 'Valid format';
+        userStatus.className = 'text-xs font-mono font-semibold text-emerald-700';
+      } else {
+        userStatus.textContent = 'Invalid chars';
+        userStatus.className = 'text-xs font-mono font-semibold text-dhaba-spice';
+      }
+    });
+
+    function setRule(id, ok, text) {
+      const node = document.getElementById(id);
+      node.textContent = `${ok ? '✓' : '○'} ${text}`;
+      node.className = `flex items-center gap-1.5 ${ok ? 'text-emerald-700 font-semibold' : 'text-[#6B7C79]'}`;
+    }
+
+    function checkMatch() {
+      if (!confirmInput.value) {
+        matchHint.classList.add('hidden');
+        return;
+      }
+      matchHint.classList.remove('hidden');
+      if (confirmInput.value === pwInput.value) {
+        matchHint.textContent = '✓ Passwords match';
+        matchHint.className = 'mt-1 text-xs font-semibold text-emerald-700';
+      } else {
+        matchHint.textContent = 'Passwords do not match yet';
+        matchHint.className = 'mt-1 text-xs font-semibold text-dhaba-spice';
+      }
+    }
+
+    pwInput.addEventListener('input', () => {
+      const pw = pwInput.value;
+      const hasLen = pw.length >= 8;
+      const hasCase = /[A-Z]/.test(pw) && /[a-z]/.test(pw);
+      const hasNum = /\d/.test(pw);
+      const hasSym = /[^a-zA-Z0-9]/.test(pw);
+
+      setRule('ruleLen', hasLen, '8+ characters');
+      setRule('ruleCase', hasCase, 'Upper & lower');
+      setRule('ruleNum', hasNum, 'A number');
+      setRule('ruleSym', hasSym, 'A symbol');
+
+      let score = 0;
+      if (hasLen) score++;
+      if (hasCase) score++;
+      if (hasNum) score++;
+      if (hasSym) score++;
+
+      const colors = ['bg-dhaba-spice', 'bg-amber-500', 'bg-dhaba-saffron', 'bg-emerald-600'];
+      const labels = ['Too weak', 'Fair password', 'Good password', 'Strong password'];
+      const color = score > 0 ? colors[score - 1] : 'bg-dhaba-sand';
+
+      for (let i = 1; i <= 4; i++) {
+        const seg = document.getElementById(`seg${i}`);
+        seg.className = `h-1.5 rounded-full transition-colors ${i <= score ? color : 'bg-dhaba-sand'}`;
+      }
+      document.getElementById('strengthLabel').textContent = pw ? labels[Math.max(0, score - 1)] : 'Enter a strong password';
+      checkMatch();
+    });
+
+    confirmInput.addEventListener('input', checkMatch);
+
+    async function boot() {
+      try {
+        const data = await DhabaClient.initSession();
+        if (data.user) {
+          window.location.replace('/');
+        }
+      } catch (err) {
+        DhabaClient.showBanner(banner, 'Unable to initialize secure session. Please refresh.', 'error');
+      }
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      DhabaClient.hideBanner(banner);
+
+      const username = userInput.value.trim();
+      const password = pwInput.value;
+      const confirmPw = confirmInput.value;
+      const website = document.getElementById('website').value;
+
+      if (!/^[a-zA-Z0-9_-]{3,24}$/.test(username)) {
+        DhabaClient.showBanner(banner, 'Username must be 3–24 characters (letters, numbers, _, -).', 'error');
+        return;
+      }
+      if (password.length < 8) {
+        DhabaClient.showBanner(banner, 'Password must be at least 8 characters long.', 'error');
+        return;
+      }
+      if (password !== confirmPw) {
+        DhabaClient.showBanner(banner, 'Passwords do not match.', 'error');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Hashing password with Argon2id...';
+
+      try {
+        await DhabaClient.apiFetch('/api/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ username, password, website }),
+        });
+        DhabaClient.showBanner(banner, 'Account created! Redirecting to dashboard...', 'success');
+        window.location.replace('/');
+      } catch (err) {
+        DhabaClient.showBanner(banner, err.message, err.status === 429 ? 'warn' : 'error');
+        if (err.status === 429 && err.retryAfter) {
+          if (cooldownTimer) clearInterval(cooldownTimer);
+          cooldownTimer = DhabaClient.startCooldown(submitBtn, err.retryAfter, 'Create Secure Account');
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Create Secure Account';
+        }
+      }
+    });
+
+    boot();
+  </script>
+</body>
+</html>
