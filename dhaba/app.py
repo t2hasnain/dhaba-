@@ -88,6 +88,15 @@ async def report(session: Session) -> str:
     return "\n".join(f"{key}: {value}" for key, value in summary.items())
 
 
+@command("cancel")
+async def cancel(session: Session, order_id: str) -> str:
+    user = session.require_user()
+    if not order_id.isdigit():
+        raise BadOrder("Order id must be a number")
+    cancelled = orders.cancel_order(user, int(order_id))
+    return f"Order {cancelled.id} ({cancelled.dish}) cancelled."
+
+
 async def handle(session: Session, line: str) -> str:
     """Find the command, run it and turn errors into friendly messages."""
     name, *args = line.split()

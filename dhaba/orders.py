@@ -95,3 +95,21 @@ def all_orders() -> Iterator[Order]:
         )
         for row in cursor:
             yield _row_to_order(row)
+
+
+def cancel_order(user: User, order_id: int) -> Order:
+    """Cancel an unpaid ('placed') order owned by this user."""
+    with connect() as db:
+        row = db.execute(
+            "SELECT id, user_id, dish, quantity, total, status FROM orders WHERE id = ? AND user_id = ?",
+            (order_id, user.id),
+        ).fetchone()
+    if row is None:
+        raise BadOrder(f"Order {order_id} was not found")
+    order = _row_to_order(row)
+    if order.status != "placed":
+        raise BadOrder(
+            f"Order {order_id} cannot be cancelled because it is already {order.status}"
+        )
+    set_status(order, "cancelled")
+    return order
