@@ -24,12 +24,22 @@ def _csrf(client: TestClient) -> str:
 
 
 def test_frontend_and_security_headers(client):
-    res = client.get("/")
-    assert res.status_code == 200
-    assert "Dhaba Express" in res.text
-    assert res.headers["X-Content-Type-Options"] == "nosniff"
-    assert res.headers["X-Frame-Options"] == "DENY"
-    assert "default-src 'self'" in res.headers["Content-Security-Policy"]
+    for path, expected in [
+        ("/", "Dhaba Express"),
+        ("/login", "Sign in"),
+        ("/signup", "Create account"),
+    ]:
+        res = client.get(path)
+        assert res.status_code == 200
+        assert expected in res.text
+        assert "cdn.tailwindcss.com" in res.text
+        assert res.headers["X-Content-Type-Options"] == "nosniff"
+        assert res.headers["X-Frame-Options"] == "DENY"
+        assert "default-src 'self'" in res.headers["Content-Security-Policy"]
+
+    js = client.get("/static/app.js")
+    assert js.status_code == 200
+    assert "DhabaClient" in js.text
 
     logo = client.get("/assets/logo.svg")
     assert logo.status_code == 200

@@ -43,12 +43,12 @@ uv run web.py
 
 ## Web Frontend & Security Protections
 
-Running `uv run web.py` serves the branded HTML frontend ([frontend/index.html](frontend/index.html)) backed by FastAPI ([dhaba/web.py](dhaba/web.py)) with:
-- **Argon2id password hashing** + live password strength meter (`>= 8` chars)
-- **HttpOnly session cookies** (rotated on login/signup) + **CSRF token** (`X-CSRF-Token`)
-- **Sliding-window rate limiting** (`429 Too Many Requests` + `Retry-After`)
-- **5-attempt brute-force lockout** (60-second cooldown)
-- **Anti-spam honeypot field** + strict input validation + security headers (`CSP`, `X-Frame-Options: DENY`, `nosniff`)
+Running `uv run web.py` serves a modern **Tailwind CSS** multi-page frontend backed by FastAPI ([dhaba/web.py](dhaba/web.py)):
+- **`/`** ([frontend/index.html](frontend/index.html)) — Branded Landing & Interactive Dashboard (Menu, Order Filter, Live Multi-Stove Kitchen, Karachi Weather ETA, Sales Breakdown)
+- **`/login`** ([frontend/login.html](frontend/login.html)) — Dedicated split-screen Sign In page with lockout countdown & anti-spam honeypot
+- **`/signup`** ([frontend/signup.html](frontend/signup.html)) — Dedicated split-screen Sign Up page with live password strength meter, checklist, confirm-password match & honeypot
+- **Argon2id password hashing** + **HttpOnly rotated session cookies** + **CSRF token** (`X-CSRF-Token`)
+- **Sliding-window rate limiting** (`429 Too Many Requests` + `Retry-After`) + **5-attempt 60s brute-force lockout** + security headers (`CSP`, `X-Frame-Options: DENY`, `nosniff`)
 
 ## Terminal Commands
 
