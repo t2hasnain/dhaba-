@@ -36,7 +36,19 @@ cp .env.example .env      # Windows PowerShell: copy .env.example .env
 
 # 3. Run the interactive terminal app
 uv run main.py
+
+# OR run the secure FastAPI Web App + Branded Frontend (http://127.0.0.1:8000)
+uv run web.py
 ```
+
+## Web Frontend & Security Protections
+
+Running `uv run web.py` serves the branded HTML frontend ([frontend/index.html](frontend/index.html)) backed by FastAPI ([dhaba/web.py](dhaba/web.py)) with:
+- **Argon2id password hashing** + live password strength meter (`>= 8` chars)
+- **HttpOnly session cookies** (rotated on login/signup) + **CSRF token** (`X-CSRF-Token`)
+- **Sliding-window rate limiting** (`429 Too Many Requests` + `Retry-After`)
+- **5-attempt brute-force lockout** (60-second cooldown)
+- **Anti-spam honeypot field** + strict input validation + security headers (`CSP`, `X-Frame-Options: DENY`, `nosniff`)
 
 ## Terminal Commands
 
