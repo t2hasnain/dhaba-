@@ -314,5 +314,5 @@ async def api_report(request: Request):
     if session is None or session.user is None:
         raise LoginRequired()
     summary = build_report(orders.all_orders())
-    save_report(summary)
+    save_report(summary, path=config.REPORT_FILE)
     return summary
