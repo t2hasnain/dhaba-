@@ -5,12 +5,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-_IS_VERCEL = bool(os.getenv("VERCEL"))
-DB_PATH: str = os.getenv("DB_PATH", "/tmp/dhaba.db" if _IS_VERCEL else "dhaba.db")
-LOG_FILE: str = os.getenv("LOG_FILE", "/tmp/dhaba.log" if _IS_VERCEL else "dhaba.log")
-REPORT_FILE: str = os.getenv(
-    "REPORT_FILE", "/tmp/report.json" if _IS_VERCEL else "report.json"
-)
+_IS_SERVERLESS = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+
+
+def _writable_path(env_name: str, default_name: str) -> str:
+    value = os.getenv(env_name, default_name)
+    if _IS_SERVERLESS and not os.path.isabs(value):
+        return os.path.join("/tmp", os.path.basename(value))
+    return value
+
+
+DB_PATH: str = _writable_path("DB_PATH", "dhaba.db")
+LOG_FILE: str = _writable_path("LOG_FILE", "dhaba.log")
+REPORT_FILE: str = _writable_path("REPORT_FILE", "report.json")
 WEATHER_URL: str = os.getenv(
     "WEATHER_URL", "https://api.open-meteo.com/v1/forecast"
 )
