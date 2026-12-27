@@ -129,7 +129,7 @@ def _set_session_cookie(response: Response, session: WebSession) -> None:
         value=session.token,
         httponly=True,
         samesite="lax",
-        secure=False,  # Set True behind HTTPS in production
+        secure=config._IS_SERVERLESS,
         max_age=session_store.ttl_seconds,
         path="/",
     )

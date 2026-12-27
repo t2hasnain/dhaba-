@@ -1,7 +1,11 @@
 """Web security primitives: rate limiting, login lockout, sessions, and CSRF."""
+import base64
 from collections import defaultdict, deque
 from dataclasses import dataclass
+import hashlib
 import hmac
+import json
+import os
 import secrets
 import time
 
@@ -83,45 +87,96 @@ class WebSession:
     expires_at: float
 
 
+def _session_secret() -> bytes:
+    configured = os.getenv("SESSION_SECRET")
+    if configured:
+        return configured.encode("utf-8")
+    # On Vercel, derive a stable key from platform env if SESSION_SECRET isn't set yet
+    vercel_seed = os.getenv("VERCEL_PROJECT_ID") or os.getenv("VERCEL_URL")
+    if vercel_seed:
+        return hashlib.sha256(f"dhaba:{vercel_seed}".encode("utf-8")).digest()
+    return _FALLBACK_SECRET
+
+
+_FALLBACK_SECRET = secrets.token_bytes(32)
+
+
+def _b64e(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _b64d(encoded: str) -> bytes:
+    padding = "=" * (-len(encoded) % 4)
+    return base64.urlsafe_b64decode(encoded + padding)
+
+
 class SessionStore:
-    """Server-side session store backed by cryptographically secure tokens."""
+    """Stateless HMAC-signed sessions so logins & CSRF survive across serverless instances."""
 
     def __init__(self, ttl_seconds: int = SESSION_TTL_SECONDS) -> None:
         self.ttl_seconds = ttl_seconds
-        self._sessions: dict[str, WebSession] = {}
+        self._revoked: set[str] = set()
+
+    def _sign(self, payload_b64: str) -> str:
+        digest = hmac.new(
+            _session_secret(), payload_b64.encode("ascii"), hashlib.sha256
+        ).digest()
+        return _b64e(digest)
 
     def create(self, user: User | None = None) -> WebSession:
-        token = secrets.token_urlsafe(32)
         csrf_token = secrets.token_urlsafe(24)
-        session = WebSession(
+        exp = time.time() + self.ttl_seconds
+        payload = {
+            "jti": secrets.token_urlsafe(12),
+            "csrf": csrf_token,
+            "exp": exp,
+            "user": {"id": user.id, "username": user.username} if user else None,
+        }
+        payload_b64 = _b64e(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
+        token = f"{payload_b64}.{self._sign(payload_b64)}"
+        return WebSession(
             token=token,
             csrf_token=csrf_token,
             user=user,
-            expires_at=time.monotonic() + self.ttl_seconds,
+            expires_at=exp,
         )
-        self._sessions[token] = session
-        return session
 
     def get(self, token: str | None) -> WebSession | None:
-        if not token:
+        if not token or token in self._revoked or "." not in token:
             return None
-        session = self._sessions.get(token)
-        if session is None:
+        try:
+            payload_b64, provided_sig = token.split(".", 1)
+            expected_sig = self._sign(payload_b64)
+            if not hmac.compare_digest(expected_sig, provided_sig):
+                return None
+            data = json.loads(_b64d(payload_b64).decode("utf-8"))
+        except Exception:
             return None
-        if time.monotonic() > session.expires_at:
-            self._sessions.pop(token, None)
+        exp = float(data.get("exp", 0))
+        if time.time() > exp:
             return None
-        return session
+        raw_user = data.get("user")
+        user = (
+            User(id=int(raw_user["id"]), username=str(raw_user["username"]))
+            if raw_user
+            else None
+        )
+        return WebSession(
+            token=token,
+            csrf_token=str(data.get("csrf", "")),
+            user=user,
+            expires_at=exp,
+        )
 
     def rotate(self, old_token: str | None, user: User | None) -> WebSession:
-        """Issue a fresh session ID on login/signup to prevent session fixation."""
+        """Issue a fresh signed session on login/signup to prevent session fixation."""
         if old_token:
-            self._sessions.pop(old_token, None)
+            self._revoked.add(old_token)
         return self.create(user=user)
 
     def delete(self, token: str | None) -> None:
         if token:
-            self._sessions.pop(token, None)
+            self._revoked.add(token)
 
     @staticmethod
     def verify_csrf(session: WebSession | None, provided_token: str | None) -> bool:
@@ -130,7 +185,7 @@ class SessionStore:
         return hmac.compare_digest(session.csrf_token, provided_token)
 
     def clear(self) -> None:
-        self._sessions.clear()
+        self._revoked.clear()
 
 
 rate_limiter = SlidingWindowRateLimiter()
