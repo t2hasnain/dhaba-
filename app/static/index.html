@@ -8,69 +8,156 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
+<header class="site-header">
   <div class="wrap bar">
-    <h1>Dhaba Express <span>Online</span></h1>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">D</div>
+      <div>
+        <h1>Dhaba Express <span>Online</span></h1>
+        <p class="tagline">Fresh desi kitchen · Live order tracking</p>
+      </div>
+    </div>
     <div id="who"></div>
   </div>
 </header>
 
 <main class="wrap">
-  <p id="message" role="status" aria-live="polite"></p>
+  <div id="message" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Shown when nobody is logged in -->
-  <section id="login-box" class="card">
-    <h2>Log in or register</h2>
-    <form id="login-form">
-      <label>Username <input name="username" autocomplete="username" required></label>
-      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
-      <div class="row">
-        <button type="submit">Log in</button>
-        <button type="button" id="register-btn" class="ghost">Register</button>
+  <!-- Auth screen -->
+  <section id="login-box" class="auth-shell">
+    <div class="auth-hero">
+      <span class="pill">Karachi Kitchen</span>
+      <h2>Hot biryani, karahi &amp; chai — tracked live to your door.</h2>
+      <p>Sign in to place multi-dish orders, watch every kitchen step in real time, or manage the kitchen as staff.</p>
+      <ul class="perks">
+        <li>Live order status updates (placed → paying → paid → cooking → delivered)</li>
+        <li>Weather-aware delivery time estimates</li>
+        <li>Cancel anytime before the kitchen claims your order</li>
+      </ul>
+    </div>
+
+    <div class="card auth-card">
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-login" class="tab active" role="tab" aria-selected="true">Log in</button>
+        <button type="button" id="tab-register" class="tab" role="tab" aria-selected="false">Create account</button>
       </div>
-    </form>
-    <p class="hint">Username: 3 to 20 small letters, numbers or _. Password: at least 8 characters.</p>
+      <form id="login-form">
+        <label>
+          Username
+          <input name="username" autocomplete="username" placeholder="e.g. sara_1" required>
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" required>
+        </label>
+        <button type="submit" id="auth-submit" class="btn-block">Log in</button>
+      </form>
+      <p class="hint">Username: 3–20 lowercase letters, numbers, or <code>_</code>. Password: 8–64 characters.</p>
+    </div>
   </section>
 
   <!-- Customer view -->
   <div id="shop" hidden>
-    <section class="card">
-      <h2>Menu</h2>
-      <div id="menu" class="menu"></div>
-    </section>
+    <div class="shop-grid">
+      <div>
+        <section class="card">
+          <div class="section-head">
+            <h2>Menu</h2>
+            <span id="menu-count" class="muted"></span>
+          </div>
+          <div class="filters">
+            <input id="search-input" type="search" placeholder="Search dishes (e.g. biryani, chai)…" aria-label="Search dishes">
+            <div class="chip-group" role="group" aria-label="Filter by spice">
+              <button type="button" class="chip active" data-spicy="all">All</button>
+              <button type="button" class="chip" data-spicy="true">Spicy</button>
+              <button type="button" class="chip" data-spicy="false">Mild</button>
+            </div>
+          </div>
+          <div id="menu" class="menu-grid"></div>
+        </section>
 
-    <section class="card">
-      <h2>Your order</h2>
-      <ul id="cart" class="cart"></ul>
-      <p class="total">Total: Rs <b id="cart-total">0</b></p>
-      <form id="order-form">
-        <label>Address <input name="address" minlength="10" maxlength="200" required placeholder="House 12, Street 4, Gulshan, Karachi"></label>
-        <label>Note (optional) <input name="note" maxlength="200" placeholder="Less spicy please"></label>
-        <button type="submit">Place order</button>
-      </form>
-    </section>
+        <section class="card">
+          <div class="section-head">
+            <h2>My Orders</h2>
+            <button type="button" id="refresh-btn" class="ghost small">Refresh</button>
+          </div>
+          <ul id="orders" class="orders"></ul>
+        </section>
+      </div>
 
-    <section class="card">
-      <div class="row between"><h2>My orders</h2><button type="button" id="refresh-btn" class="ghost">Refresh</button></div>
-      <ul id="orders" class="orders"></ul>
-    </section>
+      <aside class="cart-column">
+        <section class="card sticky">
+          <div class="section-head">
+            <h2>Your Order</h2>
+            <span id="cart-count" class="pill soft">0 items</span>
+          </div>
+          <ul id="cart" class="cart"></ul>
+          <div class="total-row">
+            <span>Total</span>
+            <b id="cart-total">Rs 0</b>
+          </div>
+          <form id="order-form">
+            <label>
+              Delivery address
+              <input name="address" minlength="10" maxlength="200" required placeholder="House 12, Street 4, Gulshan, Karachi">
+            </label>
+            <label>
+              Note <span class="muted">(optional)</span>
+              <input name="note" maxlength="200" placeholder="Less spicy please">
+            </label>
+            <button type="submit" id="place-order-btn" class="btn-block">Place order</button>
+          </form>
+        </section>
+      </aside>
+    </div>
   </div>
 
   <!-- Staff view -->
   <div id="staff" hidden>
-    <section class="card">
-      <h2>Kitchen</h2>
-      <p>Pay, cook and deliver every placed order. Two stoves, so orders wait their turn.</p>
-      <div class="row"><button type="button" id="cook-btn">Start cooking</button><span id="cook-result"></span></div>
+    <section class="card kitchen-banner">
+      <div>
+        <span class="pill">Staff Console</span>
+        <h2>Kitchen Control</h2>
+        <p class="muted">Claim all placed orders atomically, process payment, cook across available stoves, and deliver with live weather estimates.</p>
+      </div>
+      <div class="kitchen-actions">
+        <button type="button" id="cook-btn">Start cooking</button>
+        <span id="cook-result" class="cook-result"></span>
+      </div>
     </section>
+
     <section class="card">
-      <div class="row between"><h2>Sales report</h2><button type="button" id="report-btn" class="ghost">Refresh</button></div>
+      <div class="section-head">
+        <h2>Sales Report</h2>
+        <button type="button" id="report-btn" class="ghost small">Refresh</button>
+      </div>
       <div id="report"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Manage Menu <span class="pill soft">Bonus</span></h2>
+        <button type="button" id="staff-menu-refresh" class="ghost small">Refresh</button>
+      </div>
+      <form id="dish-form" class="add-dish-form">
+        <input name="name" placeholder="Dish name (e.g. Paratha)" minlength="2" maxlength="40" required aria-label="Dish name">
+        <input name="price" type="number" min="1" max="50000" placeholder="Price (Rs)" required aria-label="Price">
+        <label class="checkbox-inline">
+          <input name="spicy" type="checkbox">
+          Spicy
+        </label>
+        <button type="submit" class="small">Add dish</button>
+      </form>
+      <div id="staff-menu" class="staff-menu"></div>
     </section>
   </div>
 </main>
 
-<footer class="wrap">Learning project. No real money moves. API docs: <a href="/docs">/docs</a></footer>
+<footer class="wrap site-footer">
+  <span>Dhaba Express Online · Learning project (no real money moves)</span>
+  <a href="/docs">API Docs (/docs)</a>
+</footer>
 <script src="/app.js"></script>
 </body>
 </html>

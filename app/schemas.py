@@ -57,6 +57,38 @@ class DishPublic(BaseModel):
     spicy: bool
 
 
+class DishAdminPublic(DishPublic):
+    available: bool
+
+
+class DishCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=40)
+    price: int = Field(ge=1, le=50000)
+    spicy: bool = False
+    available: bool = True
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def clean_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+
+class DishUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=40)
+    price: int | None = Field(default=None, ge=1, le=50000)
+    spicy: bool | None = None
+    available: bool | None = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def clean_name(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+
 class MenuFilter(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
