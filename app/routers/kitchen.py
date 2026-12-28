@@ -13,8 +13,13 @@ from app.services import WeatherClient
 router = APIRouter(prefix="/kitchen", tags=["kitchen"])
 
 
-# TODO Milestone 6: POST /kitchen/cook   status_code 202 (Accepted), returns CookStarted
-#   Parameters: staff: StaffUser, client: WeatherClient, background_tasks: BackgroundTasks
-#   1. claimed = claim_waiting_orders()
-#   2. Something claimed? background_tasks.add_task(process_all, claimed, client)
-#   3. return CookStarted(waiting=len(claimed))   (the answer goes out BEFORE the cooking)
+@router.post("/cook", status_code=status.HTTP_202_ACCEPTED)
+def start_cooking(
+    staff: StaffUser,
+    client: WeatherClient,
+    background_tasks: BackgroundTasks,
+) -> CookStarted:
+    claimed = claim_waiting_orders()
+    if claimed:
+        background_tasks.add_task(process_all, claimed, client)
+    return CookStarted(waiting=len(claimed))

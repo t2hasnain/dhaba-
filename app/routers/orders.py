@@ -10,7 +10,7 @@ import time
 from collections.abc import AsyncIterable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, status
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from sqlalchemy import update
 from sqlmodel import Session, col, select
@@ -28,38 +28,78 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 def get_owned_order(order_id: Annotated[int, Path(ge=1)], user: CurrentUser, session: SessionDep) -> Order:
     """A dependency: the order, if it is yours (staff may see all). Otherwise 404, never 403:
     a stranger must not even learn that the order exists."""
-    # TODO Milestone 5: session.get(Order, order_id). None, or not yours and you are not staff?
-    #   raise OrderNotFound(). Otherwise return the order.
-    raise NotImplementedError("Milestone 5")
+    order = session.get(Order, order_id)
+    if order is None or (order.user_id != user.id and user.role != "staff"):
+        raise OrderNotFound()
+    return order
 
 
 OwnedOrder = Annotated[Order, Depends(get_owned_order)]
 
 
-# TODO Milestone 5: POST /orders   status_code 201, body OrderCreate, returns OrderPublic
-#   1. Load all the dishes of the order in ONE query: select(Dish).where(col(Dish.id).in_(ids))
-#   2. Make Order(user_id=user.id, address=..., note=...)
-#   3. For each item: unknown dish? raise BadOrder(f"We do not sell dish {dish_id}")
-#                     not available? raise BadOrder(f"{dish.name} is sold out today")
-#      else order.items.append(OrderItem(...)). The PRICE comes from the dish in OUR database.
-#   4. order.total = the sum of line_total. add, commit, refresh
-#   5. return OrderPublic.model_validate(order)
+@router.post("", status_code=status.HTTP_201_CREATED)
+def place_order(body: OrderCreate, user: CurrentUser, session: SessionDep) -> OrderPublic:
+    ids = [item.dish_id for item in body.items]
+    dishes = {d.id: d for d in session.exec(select(Dish).where(col(Dish.id).in_(ids))).all()}
+    order = Order(user_id=user.id, address=body.address, note=body.note)
+    total = 0
+    for item in body.items:
+        dish = dishes.get(item.dish_id)
+        if dish is None:
+            raise BadOrder(f"We do not sell dish {item.dish_id}")
+        if not dish.available:
+            raise BadOrder(f"{dish.name} is sold out today")
+        line_total = dish.price * item.quantity
+        total += line_total
+        order.items.append(
+            OrderItem(
+                dish_id=dish.id,
+                dish_name=dish.name,
+                quantity=item.quantity,
+                unit_price=dish.price,
+                line_total=line_total,
+            )
+        )
+    order.total = total
+    session.add(order)
+    session.commit()
+    session.refresh(order)
+    return OrderPublic.model_validate(order)
 
 
-# TODO Milestone 5: GET /orders   returns list[OrderPublic], your orders only, newest first
-#   Query parameters: status: OrderStatus | None = None
-#                     limit: Annotated[int, Query(ge=1, le=50)] = 20
-#                     offset: Annotated[int, Query(ge=0)] = 0
+@router.get("")
+def list_orders(
+    user: CurrentUser,
+    session: SessionDep,
+    order_status: Annotated[OrderStatus | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[OrderPublic]:
+    query = select(Order).where(Order.user_id == user.id)
+    if order_status is not None:
+        query = query.where(Order.status == order_status)
+    query = query.order_by(col(Order.id).desc()).offset(offset).limit(limit)
+    orders = session.exec(query).all()
+    return [OrderPublic.model_validate(order) for order in orders]
 
 
-# TODO Milestone 5: GET /orders/{order_id}   one parameter: order: OwnedOrder. Returns OrderPublic
+@router.get("/{order_id}")
+def read_order(order: OwnedOrder) -> OrderPublic:
+    return OrderPublic.model_validate(order)
 
 
-# TODO Milestone 5: POST /orders/{order_id}/cancel   returns OrderPublic
-#   Change the status ONLY IF it is still "placed", in one command (the kitchen may take it now):
-#     result = session.execute(update(Order).where(Order.id == order.id, Order.status == "placed")
-#                                           .values(status="cancelled"))
-#   commit. result.rowcount is not 1? raise CannotCancel(). Else refresh(order) and return it.
+@router.post("/{order_id}/cancel")
+def cancel_order(order: OwnedOrder, session: SessionDep) -> OrderPublic:
+    result = session.execute(
+        update(Order)
+        .where(Order.id == order.id, Order.status == "placed")
+        .values(status="cancelled")
+    )
+    session.commit()
+    if result.rowcount != 1:
+        raise CannotCancel()
+    session.refresh(order)
+    return OrderPublic.model_validate(order)
 
 
 def current_status(order_id: int) -> StatusEvent:
@@ -69,11 +109,16 @@ def current_status(order_id: int) -> StatusEvent:
         return StatusEvent(order_id=order.id, status=order.status, delivery_minutes=order.delivery_minutes)
 
 
-# TODO Milestone 7: GET /orders/{order_id}/events   live status with Server-Sent Events
-#   @router.get("/{order_id}/events", response_class=EventSourceResponse)
-#   async def order_events(order: OwnedOrder) -> AsyncIterable[ServerSentEvent]:
-#   Loop until time.monotonic() passes events_max_seconds:
-#     1. event = current_status(order.id)
-#     2. Different from the last one? yield ServerSentEvent(data=event, event="status")
-#     3. event.status in FINAL_STATUSES? return   (the stream ends)
-#     4. await asyncio.sleep(<the poll_seconds setting>)
+@router.get("/{order_id}/events", response_class=EventSourceResponse)
+async def order_events(order: OwnedOrder) -> AsyncIterable[ServerSentEvent]:
+    settings = get_settings()
+    deadline = time.monotonic() + settings.events_max_seconds
+    last: StatusEvent | None = None
+    while time.monotonic() < deadline:
+        event = current_status(order.id)
+        if event != last:
+            yield ServerSentEvent(data=event, event="status")
+            last = event
+        if event.status in FINAL_STATUSES:
+            return
+        await asyncio.sleep(settings.poll_seconds)

@@ -10,7 +10,7 @@ Test: uv run pytest tests/test_2_schemas.py -x
 """
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
@@ -22,67 +22,119 @@ FINAL_STATUSES = ("delivered", "failed", "cancelled")
 # ---------- Users ----------
 
 class UserCreate(BaseModel):
-    """TODO: username: 3 to 20 characters, only a-z, 0-9 and _  (pattern=r"^[a-z0-9_]+$")
-             password: 8 to 64 characters
-       Add a @field_validator("username", mode="before") that strips spaces and makes it
-       lower case, so " Sara_1 " becomes "sara_1" BEFORE the pattern is checked."""
+    username: str = Field(min_length=3, max_length=20, pattern=r"^[a-z0-9_]+$")
+    password: str = Field(min_length=8, max_length=64)
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def clean_username(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
 
 class UserPublic(BaseModel):
-    """TODO: id, username, role. It reads table objects: ConfigDict(from_attributes=True)."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    role: str
 
 
 class Token(BaseModel):
-    """TODO: access_token (text) and token_type (text, default "bearer")."""
+    access_token: str
+    token_type: str = "bearer"
 
 
 # ---------- Menu ----------
 
 class DishPublic(BaseModel):
-    """TODO: id, name, price, spicy. from_attributes=True. NOT "available"."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    price: int
+    spicy: bool
 
 
 class MenuFilter(BaseModel):
-    """TODO: the query parameters of GET /menu, all optional (default None):
-       max_price (1 or more), spicy (True or False), search (at most 30 characters).
-       Refuse unknown parameters: ConfigDict(extra="forbid")."""
+    model_config = ConfigDict(extra="forbid")
+
+    max_price: int | None = Field(default=None, ge=1)
+    spicy: bool | None = None
+    search: str | None = Field(default=None, max_length=30)
 
 
 # ---------- Orders ----------
 
 class OrderItemIn(BaseModel):
-    """TODO: dish_id (1 or more) and quantity (1 to 20, default 1)."""
+    dish_id: int = Field(ge=1)
+    quantity: int = Field(default=1, ge=1, le=20)
 
 
 class OrderCreate(BaseModel):
-    """TODO: items: a list of OrderItemIn, 1 to 10 of them
-             address: 10 to 200 characters. A "before" validator removes spaces at both ends
-             note: optional text, at most 200 characters (default None)
-       Add a @field_validator("items"): the same dish_id twice raises ValueError,
-       with the words "only once" in the message."""
+    items: list[OrderItemIn] = Field(min_length=1, max_length=10)
+    address: str = Field(min_length=10, max_length=200)
+    note: str | None = Field(default=None, max_length=200)
+
+    @field_validator("address", mode="before")
+    @classmethod
+    def clean_address(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
+    @field_validator("items")
+    @classmethod
+    def no_duplicate_dishes(cls, items: list[OrderItemIn]) -> list[OrderItemIn]:
+        ids = [item.dish_id for item in items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Each dish can appear only once")
+        return items
 
 
 class OrderItemPublic(BaseModel):
-    """TODO: dish_id, dish_name, quantity, unit_price, line_total. from_attributes=True."""
+    model_config = ConfigDict(from_attributes=True)
+
+    dish_id: int
+    dish_name: str
+    quantity: int
+    unit_price: int
+    line_total: int
 
 
 class OrderPublic(BaseModel):
-    """TODO: id, status (OrderStatus), total, address, note (text or None),
-       delivery_minutes (number or None), created_at (datetime), items (list of OrderItemPublic).
-       from_attributes=True. Add a @computed_field item_count: the sum of all quantities."""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: OrderStatus
+    total: int
+    address: str
+    note: str | None
+    delivery_minutes: int | None
+    created_at: datetime
+    items: list[OrderItemPublic]
+
+    @computed_field
+    @property
+    def item_count(self) -> int:
+        return sum(item.quantity for item in self.items)
 
 
 class StatusEvent(BaseModel):
-    """TODO: one message of the live stream: order_id, status (OrderStatus),
-       delivery_minutes (number or None, default None)."""
+    order_id: int
+    status: OrderStatus
+    delivery_minutes: int | None = None
 
 
 # ---------- Kitchen and reports ----------
 
 class CookStarted(BaseModel):
-    """TODO: waiting (a whole number)."""
+    waiting: int
 
 
 class SalesReport(BaseModel):
-    """TODO: orders (number), by_status (dict of text to number), revenue (number),
-       best_seller (text or None)."""
+    orders: int
+    by_status: dict[str, int]
+    revenue: int
+    best_seller: str | None

@@ -36,26 +36,24 @@ app = FastAPI(
 )
 
 
-# TODO Milestone 1: a middleware that runs around EVERY request.
-#   Docs: https://fastapi.tiangolo.com/tutorial/middleware/
-#   @app.middleware("http")
-#   async def add_process_time(request: Request, call_next):
-#   1. start = time.perf_counter()
-#   2. response = await call_next(request)
-#   3. Put the milliseconds in the header "X-Process-Time", for example "3.2"
-#   4. log.info one line: method, path, status code and milliseconds
-#   5. return response
+@app.middleware("http")
+async def add_process_time(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    response.headers["X-Process-Time"] = f"{elapsed_ms:.1f}"
+    log.info("%s %s %d %.1fms", request.method, request.url.path, response.status_code, elapsed_ms)
+    return response
 
 
-# TODO Milestone 1: an exception handler called dhaba_error_handler.
-#   Docs: https://fastapi.tiangolo.com/tutorial/handling-errors/
-#   Any DhabaError becomes JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
-#   Use @app.exception_handler(DhabaError) above:
-#   async def dhaba_error_handler(request: Request, exc: DhabaError) -> JSONResponse:
+@app.exception_handler(DhabaError)
+async def dhaba_error_handler(request: Request, exc: DhabaError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
 
-# TODO Milestone 1: GET /health returns {"status": "ok", "app": <the app_name setting>}
-#   Take settings: SettingsDep as a parameter. Give the route tags=["health"].
+@app.get("/health", tags=["health"])
+def health(settings: SettingsDep) -> dict[str, str]:
+    return {"status": "ok", "app": settings.app_name}
 
 
 # READY: the routers. Each file in app/routers adds its own paths.
