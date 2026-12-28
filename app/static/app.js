@@ -1,5 +1,5 @@
-// Dhaba Express Online — Modern UI with live SSE tracking & staff menu manager (bonus).
-// Uses safe DOM creation (el) everywhere so user text is never injected as HTML.
+// Dhaba Express Online — Upgraded UI with live SSE tracking & staff menu manager (bonus).
+// Uses safe DOM helpers (el) everywhere so user text is never injected as HTML.
 
 const $ = (id) => document.getElementById(id);
 const FLOW_STEPS = ["placed", "paying", "paid", "cooking", "delivered"];
@@ -44,7 +44,7 @@ function say(text, kind = "ok") {
   node.className = `toast ${kind}`;
   node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, 4200);
+  toastTimer = setTimeout(() => { node.hidden = true; }, 4000);
 }
 
 function el(tag, attrs = {}, ...children) {
@@ -61,6 +61,10 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+function dishMonogram(name) {
+  return (name || "D").trim().slice(0, 2).toUpperCase();
+}
+
 // ---------- Auth ----------
 
 function setAuthMode(mode) {
@@ -70,6 +74,10 @@ function setAuthMode(mode) {
   $("tab-login").setAttribute("aria-selected", String(isLogin));
   $("tab-register").classList.toggle("active", !isLogin);
   $("tab-register").setAttribute("aria-selected", String(!isLogin));
+  $("auth-heading").textContent = isLogin ? "Welcome back" : "Create your account";
+  $("auth-sub").textContent = isLogin
+    ? "Sign in to order or manage the kitchen."
+    : "Join in seconds and start ordering fresh food.";
   $("auth-submit").textContent = isLogin ? "Log in" : "Create account";
   $("login-form").password.setAttribute("autocomplete", isLogin ? "current-password" : "new-password");
 }
@@ -122,9 +130,10 @@ function show() {
   $("staff").hidden = !me || me.role !== "staff";
   $("who").replaceChildren();
   if (me) {
+    $("customer-greeting").textContent = `Welcome, ${me.username} — what are you craving?`;
     $("who").append(
-      el("span", { class: "who-badge" }, `${me.username} · ${me.role}`),
-      el("button", { type: "button", onclick: logout }, "Log out"),
+      el("span", { class: "who-pill" }, `${me.username} · ${me.role}`),
+      el("button", { type: "button", class: "logout-btn", onclick: logout }, "Log out"),
     );
   }
 }
@@ -154,27 +163,28 @@ async function loadMenu() {
 function renderMenu() {
   $("menu-count").textContent = `${menu.length} ${menu.length === 1 ? "dish" : "dishes"}`;
   if (!menu.length) {
-    $("menu").replaceChildren(el("p", { class: "muted" }, "No dishes match your filter."));
+    $("menu").replaceChildren(el("div", { class: "panel muted" }, "No dishes match your filter."));
     drawCart();
     return;
   }
   $("menu").replaceChildren(...menu.map((dish) => {
     const qty = cart.get(dish.id) || 0;
     const action = qty === 0
-      ? el("button", { type: "button", class: "small btn-block", onclick: () => updateCart(dish.id, 1) }, "Add to order")
+      ? el("button", { type: "button", class: "btn btn-dark btn-sm btn-block", onclick: () => updateCart(dish.id, 1) }, "+ Add")
       : el("div", { class: "stepper" },
-          el("button", { type: "button", class: "ghost", onclick: () => updateCart(dish.id, -1) }, "−"),
+          el("button", { type: "button", onclick: () => updateCart(dish.id, -1), "aria-label": `Remove one ${dish.name}` }, "−"),
           el("span", {}, String(qty)),
-          el("button", { type: "button", onclick: () => updateCart(dish.id, 1) }, "+"),
+          el("button", { type: "button", class: "plus", onclick: () => updateCart(dish.id, 1), "aria-label": `Add one ${dish.name}` }, "+"),
         );
 
-    return el("article", { class: "dish" },
+    return el("article", { class: "dish-card" },
       el("div", {},
-        el("div", { class: "dish-top" },
-          el("span", { class: "name" }, dish.name),
-          dish.spicy ? el("span", { class: "tag spicy" }, "Spicy") : null,
+        el("div", { class: "dish-head" },
+          el("div", { class: `dish-icon ${dish.spicy ? "spicy" : "mild"}` }, dishMonogram(dish.name)),
+          el("span", { class: `tag ${dish.spicy ? "spicy" : "mild"}` }, dish.spicy ? "Spicy" : "Mild"),
         ),
-        el("div", { class: "price" }, `Rs ${dish.price}`),
+        el("div", { class: "dish-name" }, dish.name),
+        el("div", { class: "dish-price" }, `Rs ${dish.price}`),
       ),
       action,
     );
@@ -184,7 +194,7 @@ function renderMenu() {
 
 $("search-input").addEventListener("input", () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => loadMenu().catch((e) => say(e.message, "error")), 200);
+  searchTimer = setTimeout(() => loadMenu().catch((e) => say(e.message, "error")), 180);
 });
 
 document.querySelectorAll(".chip").forEach((chip) => {
@@ -203,7 +213,7 @@ function updateCart(dishId, delta) {
   renderMenu();
 }
 
-// ---------- Customer: Cart & Place Order ----------
+// ---------- Customer: Cart ----------
 
 function drawCart() {
   let total = 0;
@@ -215,16 +225,20 @@ function drawCart() {
     const line = dish.price * quantity;
     total += line;
     itemCount += quantity;
-    rows.push(el("li", {},
-      el("span", {}, `${quantity} × ${dish.name}`),
-      el("div", { class: "row" },
-        el("span", { class: "muted" }, `Rs ${line}`),
-        el("button", { type: "button", class: "small ghost", onclick: () => updateCart(dishId, -quantity) }, "×"),
+    rows.push(el("li", { class: "cart-item" },
+      el("div", { class: "cart-item-info" },
+        el("b", {}, dish.name),
+        el("span", {}, `${quantity} × Rs ${dish.price}`),
+      ),
+      el("div", { class: "cart-item-right" },
+        el("strong", {}, `Rs ${line}`),
+        el("button", { type: "button", class: "remove-btn", onclick: () => updateCart(dishId, -quantity), "aria-label": `Remove ${dish.name}` }, "×"),
       ),
     ));
   }
-  $("cart-count").textContent = `${itemCount} ${itemCount === 1 ? "item" : "items"}`;
-  $("cart").replaceChildren(...(rows.length ? rows : [el("li", { class: "cart-empty" }, "Add dishes from the menu to start.")]));
+  $("cart-count").textContent = String(itemCount);
+  $("cart").replaceChildren(...(rows.length ? rows : [el("li", { class: "cart-empty" }, "Your cart is empty. Add a dish to get started.")]));
+  $("cart-subtotal").textContent = `Rs ${total}`;
   $("cart-total").textContent = `Rs ${total}`;
   $("place-order-btn").disabled = rows.length === 0;
 }
@@ -241,7 +255,7 @@ $("order-form").addEventListener("submit", async (event) => {
     cart.clear();
     renderMenu();
     event.target.note.value = "";
-    say(`Order #${order.id} placed — Rs ${order.total}. Watching live!`);
+    say(`Order #${order.id} placed — Rs ${order.total}`);
     await loadOrders();
     watch(order.id);
   } catch (error) {
@@ -253,7 +267,7 @@ $("order-form").addEventListener("submit", async (event) => {
 
 function buildTimeline(status) {
   if (status === "failed" || status === "cancelled") {
-    return el("p", { class: "hint" }, status === "failed" ? "Payment failed — please place a new order." : "This order was cancelled.");
+    return el("p", { class: "muted" }, status === "failed" ? "Payment failed — please try placing a new order." : "This order was cancelled.");
   }
   const activeIdx = FLOW_STEPS.indexOf(status);
   return el("div", { class: "timeline" }, ...FLOW_STEPS.map((step, i) => {
@@ -264,27 +278,29 @@ function buildTimeline(status) {
 
 async function loadOrders() {
   const orders = await api("/orders?limit=10");
+  const active = orders.filter((o) => !["delivered", "failed", "cancelled"].includes(o.status));
+  $("active-orders-chip").textContent = `${active.length} active`;
   if (!orders.length) {
-    $("orders").replaceChildren(el("li", { class: "order-card muted" }, "No orders yet. Pick something delicious above!"));
+    $("orders").replaceChildren(el("li", { class: "order-card muted" }, "No orders yet. Pick something from the menu above!"));
     return;
   }
   $("orders").replaceChildren(...orders.map(drawOrder));
-  orders.filter((o) => !["delivered", "failed", "cancelled"].includes(o.status)).forEach((o) => watch(o.id));
+  active.forEach((o) => watch(o.id));
 }
 
 function drawOrder(order) {
-  const items = order.items.map((i) => `${i.quantity} × ${i.dish_name}`).join(", ");
-  const cancel = el("button", { type: "button", class: "small ghost", onclick: () => cancelOrder(order.id) }, "Cancel order");
+  const items = order.items.map((i) => `${i.quantity}× ${i.dish_name}`).join(" · ");
+  const cancel = el("button", { type: "button", class: "btn btn-outline btn-sm", onclick: () => cancelOrder(order.id) }, "Cancel");
   cancel.hidden = order.status !== "placed";
   return el("li", { id: `order-${order.id}`, class: "order-card" },
-    el("div", { class: "row between" },
+    el("div", { class: "order-top" },
       el("b", {}, `Order #${order.id} · Rs ${order.total}`),
       el("span", { class: `status ${order.status}` }, order.status),
     ),
     el("div", { class: "order-items" }, items),
     el("div", { class: "timeline-slot" }, buildTimeline(order.status)),
-    el("div", { class: "row between" },
-      el("span", { class: "hint minutes" }, order.delivery_minutes ? `Delivery in about ${order.delivery_minutes} mins` : ""),
+    el("div", { class: "order-bottom" },
+      el("span", { class: "minutes" }, order.delivery_minutes ? `Est. delivery: ${order.delivery_minutes} mins` : ""),
       cancel,
     ),
   );
@@ -336,11 +352,11 @@ function showStatus(event) {
   const cancelBtn = row.querySelector("button");
   if (cancelBtn) cancelBtn.hidden = event.status !== "placed";
   if (event.delivery_minutes) {
-    row.querySelector(".minutes").textContent = `Delivery in about ${event.delivery_minutes} mins`;
+    row.querySelector(".minutes").textContent = `Est. delivery: ${event.delivery_minutes} mins`;
   }
 }
 
-// ---------- Staff: Kitchen, Reports & Menu Manager (Bonus) ----------
+// ---------- Staff: Kitchen, Reports & Menu Manager ----------
 
 $("cook-btn").addEventListener("click", async () => {
   try {
@@ -358,9 +374,9 @@ async function loadReport() {
   const r = await api("/reports/sales");
   const pills = Object.entries(r.by_status).map(([s, n]) => el("span", { class: `status ${s}` }, `${s}: ${n}`));
   $("report").replaceChildren(
-    el("div", { class: "report" },
+    el("div", { class: "kpi-grid" },
       el("div", { class: "kpi" }, el("span", {}, "Total Orders"), el("b", {}, String(r.orders))),
-      el("div", { class: "kpi" }, el("span", {}, "Revenue (delivered)"), el("b", {}, `Rs ${r.revenue}`)),
+      el("div", { class: "kpi" }, el("span", {}, "Delivered Revenue"), el("b", {}, `Rs ${r.revenue}`)),
       el("div", { class: "kpi" }, el("span", {}, "Best Seller"), el("b", {}, r.best_seller || "—")),
     ),
     el("div", { class: "status-pills" }, ...(pills.length ? pills : [el("span", { class: "muted" }, "No orders yet.")])),
@@ -375,12 +391,7 @@ $("dish-form").addEventListener("submit", async (event) => {
   try {
     await api("/menu", {
       method: "POST",
-      json: {
-        name: f.name.value,
-        price: Number(f.price.value),
-        spicy: f.spicy.checked,
-        available: true,
-      },
+      json: { name: f.name.value, price: Number(f.price.value), spicy: f.spicy.checked, available: true },
     });
     f.reset();
     say("Dish added to menu!");
@@ -398,16 +409,16 @@ async function loadStaffMenu() {
       value: String(dish.price), class: "price-input",
       "aria-label": `${dish.name} price`,
     });
-    return el("div", { class: "staff-dish-row" },
-      el("div", { class: "row" },
+    return el("div", { class: "staff-row" },
+      el("div", { class: "staff-row-left" },
         el("b", {}, dish.name),
-        dish.spicy ? el("span", { class: "tag spicy" }, "Spicy") : null,
+        el("span", { class: `tag ${dish.spicy ? "spicy" : "mild"}` }, dish.spicy ? "Spicy" : "Mild"),
         el("span", { class: `tag ${dish.available ? "available" : "sold-out"}` }, dish.available ? "Available" : "Sold out"),
       ),
-      el("div", { class: "staff-dish-actions" },
+      el("div", { class: "staff-row-right" },
         priceInput,
         el("button", {
-          type: "button", class: "small ghost",
+          type: "button", class: "btn btn-outline btn-sm",
           onclick: async () => {
             try {
               await api(`/menu/${dish.id}`, { method: "PATCH", json: { price: Number(priceInput.value) } });
@@ -417,7 +428,7 @@ async function loadStaffMenu() {
           },
         }, "Save Rs"),
         el("button", {
-          type: "button", class: "small",
+          type: "button", class: "btn btn-dark btn-sm",
           onclick: async () => {
             try {
               await api(`/menu/${dish.id}`, { method: "PATCH", json: { available: !dish.available } });
